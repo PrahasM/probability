@@ -1,0 +1,4695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prob Explorer — Interactive Probability (Grade‑6 friendly)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1221; --card:#161a2f; --muted:#8b93b1; --text:#e9ecf8;
+      --accent:#7c5cff; --accent-2:#00e0a4; --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --red:#f43f5e; --yellow:#facc15; --blue:#60a5fa; --green:#22c55e;
+    }
+    
+    /* Light theme variables */
+    [data-theme="light"]{
+      --bg:#f8fafc; --card:#ffffff; --muted:#64748b; --text:#1e293b;
+      --accent:#7c5cff; --accent-2:#00e0a4; --shadow:0 10px 30px rgba(0,0,0,.1);
+      --red:#dc2626; --yellow:#d97706; --blue:#3b82f6; --green:#16a34a;
+    }
+    
+    /* Universal transitions */
+    *{
+      box-sizing:border-box; 
+      transition:background-color 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                 color 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                 border-color 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                 box-shadow 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    html,body{height:100%}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+      background:radial-gradient(1200px 800px at 10% -10%, rgba(124,92,255,.18), transparent 50%),
+                 radial-gradient(1000px 700px at 90% -20%, rgba(0,224,164,.12), transparent 50%), var(--bg);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    header{position:sticky; top:0; z-index:5; backdrop-filter:saturate(1.2) blur(10px);
+      background:linear-gradient(180deg, rgba(15,18,33,.85), rgba(15,18,33,.55));
+      border-bottom:1px solid rgba(255,255,255,.06);}  
+    [data-theme="light"] header{
+      background:linear-gradient(180deg, rgba(248,250,252,.85), rgba(248,250,252,.55));
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+    .nav{max-width:1100px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; gap:14px; justify-content:space-between}
+    
+    /* Theme toggle */
+    .theme-toggle{position:relative; z-index:10;}
+    .theme-btn{width:48px; height:24px; border-radius:12px; border:none; cursor:pointer;
+      background:linear-gradient(90deg, #ffd166, #ff9f1c); position:relative; overflow:hidden;
+      transition:all .3s ease; box-shadow:0 2px 8px rgba(255,209,102,.3);
+    }
+    .theme-btn:hover{transform:scale(1.05); box-shadow:0 4px 12px rgba(255,209,102,.4)}
+    .theme-btn.dark{
+      background:linear-gradient(90deg, #2d3748, #1a202c);
+      box-shadow:0 2px 8px rgba(45,55,72,.3);
+    }
+    .theme-btn.dark:hover{box-shadow:0 4px 12px rgba(45,55,72,.4)}
+    .theme-icon{
+      position:absolute; top:50%; transform:translateY(-50%); font-size:12px; transition:all .4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-icon:first-child{left:6px; opacity:1}
+    .theme-icon:last-child{right:6px; opacity:0}
+    .theme-btn.dark .theme-icon:first-child{opacity:0; transform:translateY(-50%) rotate(180deg)}
+    .theme-btn.dark .theme-icon:last-child{opacity:1; transform:translateY(-50%) rotate(0deg)}
+    
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px}
+    .logo{width:36px; height:36px; border-radius:12px; display:grid; place-items:center; background:conic-gradient(from 210deg, var(--accent), var(--accent-2)); box-shadow:0 6px 20px rgba(124,92,255,.35), inset 0 0 20px rgba(255,255,255,.15); color:#0d0e1a; font-weight:900}
+    .pill{padding:6px 12px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:var(--muted); font-size:12px}
+    [data-theme="light"] .pill{border-color:rgba(0,0,0,.12)}
+
+    main{max-width:1100px; margin:32px auto; padding:0 20px 60px}
+    .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center}
+    .h-title{font-size:36px; line-height:1.15; font-weight:800; margin:0}
+    .h-sub{color:var(--muted); margin:12px 0 0}
+    .callout{
+      background:linear-gradient(180deg, rgba(124,92,255,.12), rgba(124,92,255,.06)); 
+      border:1px solid rgba(124,92,255,.35); padding:14px 16px; border-radius:14px; 
+      color:#d8d5ff; font-size:14px; margin-top:16px;
+    }
+    
+    [data-theme="light"] .callout{
+      background:linear-gradient(180deg, rgba(124,92,255,.08), rgba(124,92,255,.04)); 
+      border:1px solid rgba(124,92,255,.25); color:#4338ca;
+    }
+    .spark{
+      border-radius:18px; padding:20px; 
+      background:linear-gradient(160deg, rgba(0,224,164,.12), rgba(255,255,255,.02)); 
+      border:1px solid rgba(0,224,164,.35); box-shadow:var(--shadow);
+    }
+    
+    [data-theme="light"] .spark{
+      background:linear-gradient(160deg, rgba(0,224,164,.08), rgba(255,255,255,.8)); 
+      border:1px solid rgba(0,224,164,.25);
+    }
+
+    .grid{display:grid; grid-template-columns:repeat( auto-fit, minmax(240px,1fr) ); gap:18px; margin-top:28px}
+    
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:18px; position:relative; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.25); transition:all .3s cubic-bezier(0.4, 0, 0.2, 1); cursor:pointer; min-height:150px; transform:translateY(0);}
+    
+    [data-theme="light"] .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.7));
+      border:1px solid rgba(0,0,0,.08); box-shadow:0 8px 24px rgba(0,0,0,.1);
+    }
+    .card:hover{
+      transform:translateY(-8px) scale(1.02); 
+      border-color:rgba(124,92,255,.45);
+      box-shadow:0 20px 40px rgba(124,92,255,.15);
+    }
+    
+    [data-theme="light"] .card:hover{
+      border-color:rgba(124,92,255,.4);
+      box-shadow:0 20px 40px rgba(124,92,255,.1);
+    }
+    .card::before{
+      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+      background:linear-gradient(90deg, transparent, rgba(124,92,255,.1), transparent);
+      transition:left .6s ease;
+    }
+    .card:hover::before{left:100%}
+    
+    .card h3{margin:6px 0 6px; font-size:18px; transition:color .3s ease}
+    .card:hover h3{color:var(--accent)}
+    .card p{margin:0; color:var(--muted); font-size:14px; transition:color .3s ease}
+    
+    .badge{
+      position:absolute; top:12px; right:12px; font-size:11px; padding:4px 8px; border-radius:999px; 
+      border:1px solid rgba(0,224,164,.3); color:#065f46; background:rgba(0,224,164,.15);
+      transition:all .3s ease; transform:scale(1);
+    }
+    .card:hover .badge{transform:scale(1.1); background:rgba(0,224,164,.25)}
+    
+    [data-theme="light"] .badge{
+      border:1px solid rgba(0,224,164,.4); color:#065f46; background:rgba(0,224,164,.1);
+    }
+    [data-theme="light"] .card:hover .badge{
+      background:rgba(0,224,164,.2);
+    }
+    
+    /* Make the handbook card the "mega tab" */
+    .card[data-topic="handbook"] {
+        grid-column: span 2;
+        min-height: 200px;
+        background: linear-gradient(160deg, rgba(124,92,255,.12), rgba(0,224,164,.06));
+        border-color: rgba(124,92,255,.2);
+        box-shadow: 0 10px 40px rgba(124,92,255,.25), 0 0 120px rgba(124,92,255,.1);
+    }
+    [data-theme="light"] .card[data-topic="handbook"] {
+        background: linear-gradient(160deg, rgba(124,92,255,.08), rgba(0,224,164,.04));
+        border-color: rgba(124,92,255,.2);
+        box-shadow: 0 10px 40px rgba(124,92,255,.15), 0 0 120px rgba(124,92,255,.05);
+    }
+
+    /* ===== APPLE-LEVEL MODAL & SLIDES ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: var(--spacing-lg);
+      z-index: var(--z-modal);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all var(--transition-normal);
+    }
+    
+    .modal.open {
+      display: grid;
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8,10,20,.75);
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      transition: opacity var(--transition-normal);
+    }
+    
+    .modal.open .backdrop {
+      opacity: 1;
+    }
+    
+    .deck {
+      position: relative;
+      max-width: 1000px;
+      width: 100%;
+      max-height: 88vh;
+      overflow: hidden;
+      background: 
+        linear-gradient(135deg, 
+          rgba(22,26,47,.98) 0%, 
+          rgba(22,26,47,.95) 50%, 
+          rgba(22,26,47,.92) 100%
+        );
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: var(--radius-2xl);
+      box-shadow: 
+        0 40px 100px rgba(0,0,0,.7),
+        0 20px 40px rgba(0,0,0,.4),
+        0 0 0 1px rgba(255,255,255,.1),
+        inset 0 1px 0 rgba(255,255,255,.2);
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(30px);
+      isolation: isolate;
+    }
+    
+    [data-theme="light"] .deck {
+      background: linear-gradient(180deg, 
+        rgba(255,255,255,.98), 
+        rgba(255,255,255,.95)
+      );
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 
+        0 32px 80px rgba(0,0,0,.15),
+        0 8px 24px rgba(0,0,0,.1);
+    }
+    /* Apple-style Deck Header */
+    .deck-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+      backdrop-filter: blur(10px);
+    }
+    
+    [data-theme="light"] .deck-head {
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      background: rgba(0,0,0,.02);
+    }
+    
+    .topic-title {
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.01em;
+      font-size: 18px;
+    }
+    
+    /* Apple-style Progress Bar */
+    .progress {
+      height: 8px;
+      background: rgba(255,255,255,.1);
+      border-radius: 999px;
+      overflow: hidden;
+      width: 200px;
+      position: relative;
+    }
+    
+    [data-theme="light"] .progress {
+      background: rgba(0,0,0,.1);
+    }
+    
+    .bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width var(--transition-slow);
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+    
+    .bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255,255,255,.3), 
+        transparent
+      );
+      animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .bar::after{
+      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+      animation:shimmer 2s infinite;
+    }
+    @keyframes shimmer{0%{left:-100%} 100%{left:100%}}
+
+    .slide{
+      padding:18px; overflow:auto; opacity:1; transform:translateX(0);
+      transition:all .4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .slide.slide-out{
+      opacity:0; transform:translateX(-20px);
+    }
+    .slide.slide-in{
+      opacity:0; transform:translateX(20px);
+    }
+    .slide h2{margin:0 0 6px}
+    .slide p{color:var(--muted)}
+
+    .deck-foot{
+      display:flex; padding:12px 14px; border-top:1px solid rgba(255,255,255,.06); 
+      align-items:center; justify-content:space-between;
+    }
+    
+    [data-theme="light"] .deck-foot{
+      border-top:1px solid rgba(0,0,0,.1);
+    }
+    .dots{display:flex; gap:6px}
+    .dot{
+      width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,.18); cursor:pointer;
+      transition:all .3s cubic-bezier(0.4, 0, 0.2, 1); transform:scale(1);
+    }
+    .dot:hover{transform:scale(1.3); background:rgba(255,255,255,.4)}
+    .dot.active{
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform:scale(1.2); box-shadow:0 0 10px rgba(124,92,255,.5);
+    }
+    
+    [data-theme="light"] .dot{
+      background:rgba(0,0,0,.2);
+    }
+    [data-theme="light"] .dot:hover{
+      background:rgba(0,0,0,.4);
+    }
+
+    button{appearance:none; border:none; outline:none; cursor:pointer}
+    .btn{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color:var(--text); border:1px solid rgba(255,255,255,.12);
+      padding:10px 14px; border-radius:12px; font-weight:600;
+      transition:all .3s cubic-bezier(0.4, 0, 0.2, 1); transform:translateY(0);
+      position:relative; overflow:hidden;
+    }
+    .btn::before{
+      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+      transition:left .6s ease;
+    }
+    .btn:hover{
+      border-color:rgba(124,92,255,.45); transform:translateY(-2px);
+      box-shadow:0 8px 20px rgba(124,92,255,.2);
+    }
+    .btn:hover::before{left:100%}
+    .btn:active{transform:translateY(0)}
+    .btn-ghost{background:transparent; border:1px dashed rgba(255,255,255,.18); color:var(--muted)}
+    .btn-accent{background:linear-gradient(90deg, var(--accent), var(--accent-2)); border:none}
+
+    .kv{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .well{
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); 
+      border-radius:14px; padding:14px;
+    }
+    
+    [data-theme="light"] .well{
+      background:rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.08);
+    }
+    .well h4{margin:4px 0 8px}
+    .field{display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; margin:8px 0}
+    .field input, .field select{
+      width:100%; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.14); 
+      background:#0f1221; color:var(--text);
+      transition:all .3s ease; outline:none;
+    }
+    
+    [data-theme="light"] .field input, [data-theme="light"] .field select{
+      border:1px solid rgba(0,0,0,.2); background:#ffffff;
+    }
+    .field input:focus, .field select:focus{
+      border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,92,255,.1);
+      transform:translateY(-1px);
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .formula{
+      font-size:15px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.12); 
+      padding:10px; border-radius:10px;
+    }
+    
+    [data-theme="light"] .formula{
+      background:rgba(0,0,0,.02); border:1px dashed rgba(0,0,0,.2);
+    }
+    .hint{font-size:12px; color:var(--muted)}
+    .stat{
+      display:flex; align-items:center; justify-content:space-between; margin:6px 0; padding:8px 10px; 
+      border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+    }
+    
+    [data-theme="light"] .stat{
+      background:rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.08);
+    }
+    .small{font-size:12px; color:var(--muted)}
+
+    /* Loading animation */
+    .loading-cards{
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:18px;
+    }
+    .loading-card{
+      height:150px; background:linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.02), rgba(255,255,255,.05));
+      border-radius:var(--radius); animation:pulse 1.5s ease-in-out infinite;
+    }
+    [data-theme="light"] .loading-card{
+      background:linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.02), rgba(0,0,0,.05));
+    }
+    @keyframes pulse{
+      0%, 100%{opacity:0.6} 50%{opacity:1}
+    }
+    @keyframes fadeInUp{
+      to{opacity:1; transform:translateY(0)}
+    }
+    
+    /* Enhanced Opening Animation */
+    .paint-roller {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      background: linear-gradient(135deg, 
+        rgba(124, 92, 255, 0.95) 0%, 
+        rgba(0, 224, 164, 0.95) 50%, 
+        rgba(124, 92, 255, 0.95) 100%
+      );
+      transform: translateX(-100%);
+      transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+    }
+    
+    .paint-roller::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      animation: shimmer 2s ease-in-out infinite;
+    }
+    
+    .paint-roller.active {
+      transform: translateX(0);
+    }
+    
+    .paint-roller.out {
+      transform: translateX(100%);
+    }
+    
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.7; }
+    }
+    
+    /* Enhanced Page Load Animation */
+    .page-load-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10000;
+      background: linear-gradient(135deg, 
+        rgba(8, 10, 20, 0.98) 0%, 
+        rgba(22, 26, 47, 0.98) 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 1;
+      transition: opacity 0.8s ease-out;
+    }
+    
+    .page-load-animation.fade-out {
+      opacity: 0;
+    }
+    
+    .word-reveal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10001;
+      background: linear-gradient(135deg, 
+        rgba(8, 10, 20, 0.98) 0%, 
+        rgba(22, 26, 47, 0.98) 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+    
+    .word-reveal.active {
+      opacity: 1;
+    }
+    
+    .word-text {
+      font-size: 8rem;
+      font-weight: 900;
+      color: var(--accent);
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.5) translateY(50px);
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      text-shadow: 
+        0 0 30px rgba(124, 92, 255, 0.5),
+        0 0 60px rgba(124, 92, 255, 0.3),
+        0 0 90px rgba(124, 92, 255, 0.1);
+    }
+    
+    .word-text.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    
+    .word-text.hide {
+      opacity: 0;
+      transform: scale(1.2) translateY(-50px);
+    }
+    
+    .loading-logo {
+      font-size: 4rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      animation: logoZoom 3s ease-in-out infinite;
+      transform-origin: center;
+    }
+    
+    .loading-text {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 2rem;
+      opacity: 0.8;
+    }
+    
+    .loading-bar {
+      width: 200px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .loading-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: loadingShimmer 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes logoZoom {
+      0% { 
+        transform: scale(0.5);
+        text-shadow: 0 0 10px rgba(124, 92, 255, 0.3);
+      }
+      25% { 
+        transform: scale(1.2);
+        text-shadow: 0 0 40px rgba(124, 92, 255, 0.8);
+      }
+      50% { 
+        transform: scale(1);
+        text-shadow: 0 0 20px rgba(124, 92, 255, 0.5);
+      }
+      75% { 
+        transform: scale(1.3);
+        text-shadow: 0 0 50px rgba(124, 92, 255, 0.9);
+      }
+      100% { 
+        transform: scale(0.5);
+        text-shadow: 0 0 10px rgba(124, 92, 255, 0.3);
+      }
+    }
+    
+    @keyframes loadingShimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+    
+    /* Enhanced Content Animations */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+    
+    .fade-in-up:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in-up:nth-child(2) { animation-delay: 0.2s; }
+    .fade-in-up:nth-child(3) { animation-delay: 0.3s; }
+    .fade-in-up:nth-child(4) { animation-delay: 0.4s; }
+    .fade-in-up:nth-child(5) { animation-delay: 0.5s; }
+    .fade-in-up:nth-child(6) { animation-delay: 0.6s; }
+    
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Chart styles */
+    .chart-container{
+      margin-top:20px; padding:16px; background:rgba(255,255,255,.02); 
+      border:1px solid rgba(255,255,255,.06); border-radius:14px;
+    }
+    [data-theme="light"] .chart-container{
+      background:rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.08);
+    }
+    .chart-container h4{margin:0 0 12px; color:var(--accent)}
+    .chart-section {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--muted);
+      gap: 4px;
+      padding: 0 10px;
+      position: relative;
+    }
+    .chart-bar {
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .chart-bar .label {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chart-bar .value {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* For the Handbook/Docs */
+    .handbook-content {
+      padding: 18px;
+      max-width: 800px;
+      margin: 0 auto;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .handbook-content h2 { margin-top: 40px; }
+    .handbook-content h3 { margin-top: 24px; }
+    .handbook-content ul { padding-left: 20px; }
+    .handbook-content a { color: var(--accent-2); text-decoration: none; }
+    .handbook-content a:hover { text-decoration: underline; }
+    
+    .ev-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .ev-table th, .ev-table td { padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+    .ev-table th { background: rgba(255,255,255,0.05); }
+    .ev-table td input { width: 80px; }
+    
+    .kv-full { display:flex; flex-direction:column; gap:16px; margin-top:16px; }
+    .kv-full .well { padding:14px; }
+    
+    @media (max-width: 900px){ .hero{grid-template-columns:1fr} .kv{grid-template-columns:1fr} }
+    @media (max-width: 600px) {
+        .card[data-topic="handbook"] {
+            grid-column: span 1;
+        }
+    }
+
+    /* --- New Intro Sequence Styles --- */
+    body {
+        position: relative;
+        overflow-x: hidden;
+    }
+    #intro-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        z-index: 1000;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        font-weight: 600;
+        font-size: 24px;
+        color: var(--text);
+        transition: opacity 0.5s ease-out;
+    }
+    .intro-text span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .intro-logo {
+        width: 120px;
+        height: 120px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(from 210deg, var(--accent), var(--accent-2));
+        box-shadow: 0 6px 20px rgba(124,92,255,.35), inset 0 0 20px rgba(255,255,255,.15);
+        transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.5s ease-in;
+    }
+    .intro-logo .pi-symbol {
+        font-weight: 900;
+        font-size: 48px;
+        color: #0d0e1a;
+        opacity: 0;
+        transition: opacity 0.3s ease-out 1.2s;
+    }
+    .intro-logo.animate {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    .intro-logo.zoom-out {
+        transform: scale(20);
+        transition: transform 1s ease-in;
+    }
+    .intro-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+    }
+    
+    /* ===== NEW: Achievement Notifications ===== */
+    .achievement-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(124, 92, 255, 0.3);
+      transform: translateX(400px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      max-width: 300px;
+    }
+    
+    .achievement-notification.show {
+      transform: translateX(0);
+    }
+    
+    .achievement-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .achievement-icon {
+      font-size: 24px;
+      animation: bounce 0.6s ease-in-out;
+    }
+    
+    .achievement-content h4 {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    
+    .achievement-content p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    /* ===== APPLE-LEVEL ANIMATIONS & MICRO-INTERACTIONS ===== */
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { 
+        transform: translateY(0); 
+      }
+      40% { 
+        transform: translateY(-10px); 
+      }
+      60% { 
+        transform: translateY(-5px); 
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+    
+    /* Apple-Level 3D Animation Classes */
+    .animate-fade-in-up {
+      animation: fadeInUp 0.6s var(--transition-normal);
+    }
+    
+    .animate-fade-in-scale {
+      animation: fadeInScale 0.4s var(--transition-normal);
+    }
+    
+    .animate-slide-in-right {
+      animation: slideInRight 0.5s var(--transition-normal);
+    }
+    
+    .animate-slide-in-left {
+      animation: slideInLeft 0.5s var(--transition-normal);
+    }
+    
+    .animate-pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    /* Apple-Level 3D Micro-Interactions */
+    .card {
+      animation: fadeInScale 0.6s var(--transition-normal);
+    }
+    
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+    .card:nth-child(5) { animation-delay: 0.5s; }
+    .card:nth-child(6) { animation-delay: 0.6s; }
+    .card:nth-child(7) { animation-delay: 0.7s; }
+    .card:nth-child(8) { animation-delay: 0.8s; }
+    .card:nth-child(9) { animation-delay: 0.9s; }
+    .card:nth-child(10) { animation-delay: 1.0s; }
+    .card:nth-child(11) { animation-delay: 1.1s; }
+    
+    /* Apple-Level 3D Parallax Effect */
+    .parallax-container {
+      perspective: 1000px;
+      transform-style: preserve-3d;
+    }
+    
+    .parallax-element {
+      transform: translateZ(0);
+      transition: transform var(--transition-normal);
+    }
+    
+    .parallax-element:hover {
+      transform: translateZ(20px);
+    }
+    
+    /* Apple-Level 3D Depth Layers */
+    .depth-layer-1 { z-index: 1; }
+    .depth-layer-2 { z-index: 2; }
+    .depth-layer-3 { z-index: 3; }
+    .depth-layer-4 { z-index: 4; }
+    .depth-layer-5 { z-index: 5; }
+    
+    /* Apple-Level 3D Glow Effects */
+    .glow-primary {
+      box-shadow: 
+        0 0 20px rgba(124,92,255,.3),
+        0 0 40px rgba(124,92,255,.2),
+        0 0 60px rgba(124,92,255,.1);
+    }
+    
+    .glow-success {
+      box-shadow: 
+        0 0 20px rgba(0,224,164,.3),
+        0 0 40px rgba(0,224,164,.2),
+        0 0 60px rgba(0,224,164,.1);
+    }
+    
+    .glow-warning {
+      box-shadow: 
+        0 0 20px rgba(255,204,0,.3),
+        0 0 40px rgba(255,204,0,.2),
+        0 0 60px rgba(255,204,0,.1);
+    }
+    
+    .glow-danger {
+      box-shadow: 
+        0 0 20px rgba(255,59,48,.3),
+        0 0 40px rgba(255,59,48,.2),
+        0 0 60px rgba(255,59,48,.1);
+    }
+    
+    /* Apple-style Hover Effects */
+    .hover-lift {
+      transition: transform var(--transition-normal);
+    }
+    
+    .hover-lift:hover {
+      transform: translateY(-4px);
+    }
+    
+    .hover-scale {
+      transition: transform var(--transition-normal);
+    }
+    
+    .hover-scale:hover {
+      transform: scale(1.02);
+    }
+    
+    .hover-glow {
+      transition: box-shadow var(--transition-normal);
+    }
+    
+    .hover-glow:hover {
+      box-shadow: 0 8px 32px rgba(124,92,255,.3);
+    }
+    
+
+    
+    /* ===== NEW: Loading Skeletons ===== */
+    .skeleton {
+      background: linear-gradient(90deg, 
+        rgba(255, 255, 255, 0.1) 25%, 
+        rgba(255, 255, 255, 0.2) 50%, 
+        rgba(255, 255, 255, 0.1) 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite;
+      border-radius: 4px;
+    }
+    
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* ===== APPLE-LEVEL RESPONSIVE DESIGN ===== */
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-xl);
+        text-align: center;
+      }
+      
+      .h-title {
+        font-size: 36px;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+      }
+      
+      .card[data-topic="handbook"] {
+        grid-column: span 1;
+      }
+      
+      .nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+      }
+      
+      .brand {
+        font-size: 18px;
+      }
+      
+      .logo {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+      
+      .deck {
+        max-width: 95vw;
+        max-height: 95vh;
+        margin: var(--spacing-sm);
+      }
+      
+      .deck-head {
+        padding: var(--spacing-sm) var(--spacing-md);
+      }
+      
+      .progress {
+        width: 120px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      main {
+        padding: 0 var(--spacing-sm) var(--spacing-2xl);
+        margin: var(--spacing-lg) auto;
+      }
+      
+      .h-title {
+        font-size: 28px;
+      }
+      
+      .h-sub {
+        font-size: 16px;
+      }
+      
+      .card {
+        padding: var(--spacing-md);
+        min-height: 140px;
+      }
+      
+      .card h3 {
+        font-size: 18px;
+      }
+    }
+    
+    /* ===== APPLE-LEVEL ACCESSIBILITY ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    
+    @media (prefers-contrast: high) {
+      :root {
+        --accent: #007AFF;
+        --accent-2: #00E0A4;
+        --text: #000000;
+        --bg: #FFFFFF;
+        --card: #F2F2F7;
+        --muted: #8E8E93;
+      }
+    }
+    
+    /* ===== APPLE-LEVEL BREADCRUMB NAVIGATION ===== */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: var(--spacing-md);
+      padding: var(--spacing-sm) 0;
+    }
+    
+    .breadcrumb span {
+      display: flex;
+      align-items: center;
+      transition: color var(--transition-fast);
+    }
+    
+    .breadcrumb .separator {
+      opacity: 0.5;
+      margin: 0 var(--spacing-xs);
+    }
+    
+    .breadcrumb .current {
+      color: var(--text);
+      font-weight: var(--font-weight-semibold);
+    }
+    
+    .breadcrumb .clickable {
+      cursor: pointer;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    
+    .breadcrumb .clickable:hover {
+      text-decoration: underline;
+    }
+    
+    .breadcrumb span {
+      display: flex;
+      align-items: center;
+    }
+    
+    .breadcrumb .separator {
+      opacity: 0.5;
+    }
+    
+    .breadcrumb .current {
+      color: var(--text);
+      font-weight: 600;
+    }
+    
+    /* ===== APPLE-LEVEL FORMS & INPUTS ===== */
+    .form-group {
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: var(--spacing-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--text);
+      font-size: 14px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 16px;
+      transition: all var(--transition-fast);
+      backdrop-filter: blur(10px);
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,92,255,.2);
+      background: rgba(255,255,255,.08);
+    }
+    
+    .form-input::placeholder {
+      color: var(--muted);
+      opacity: 0.7;
+    }
+    
+    [data-theme="light"] .form-input {
+      border: 1px solid rgba(0,0,0,.2);
+      background: rgba(255,255,255,.8);
+      color: var(--text);
+    }
+    
+    [data-theme="light"] .form-input:focus {
+      border-color: var(--accent);
+      background: rgba(255,255,255,.95);
+    }
+    
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1.5em 1.5em;
+      padding-right: 2.5rem;
+    }
+    
+    /* ===== APPLE-LEVEL QUIZ STYLES ===== */
+    .quiz-question {
+      margin: var(--spacing-xl) 0;
+      padding: var(--spacing-lg);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+    }
+    
+    .quiz-question h4 {
+      margin: 0 0 var(--spacing-md) 0;
+      font-size: 18px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--text);
+    }
+    
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+    
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      padding: var(--spacing-md);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,.02);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .quiz-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, 
+        rgba(255,255,255,.05) 0%, 
+        transparent 50%, 
+        rgba(255,255,255,.02) 100%
+      );
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .quiz-option:hover::before {
+      opacity: 1;
+    }
+    
+    .quiz-option:hover {
+      border-color: rgba(255,255,255,.2);
+      background: rgba(255,255,255,.05);
+      transform: translateX(4px);
+    }
+    
+    .quiz-option.selected {
+      border-color: var(--accent);
+      background: rgba(124,92,255,.1);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    
+    .quiz-option.correct {
+      border-color: var(--apple-green);
+      background: rgba(52,199,89,.1);
+      box-shadow: 0 0 0 1px var(--apple-green);
+    }
+    
+    .quiz-option.incorrect {
+      border-color: var(--apple-red);
+      background: rgba(255,59,48,.1);
+      box-shadow: 0 0 0 1px var(--apple-red);
+    }
+    
+    .quiz-option input[type="radio"] {
+      margin-right: var(--spacing-sm);
+      accent-color: var(--accent);
+    }
+    
+    .quiz-option label {
+      cursor: pointer;
+      font-weight: var(--font-weight-medium);
+      color: var(--text);
+      flex: 1;
+    }
+    
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+    
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .quiz-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: left;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .quiz-option:hover:not(:disabled) {
+      background: rgba(124, 92, 255, 0.1);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    
+    .quiz-option.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    
+    .quiz-option.incorrect {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    
+    .quiz-option:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    
+    .quiz-explanation {
+      margin-top: 20px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    
+    .quiz-results {
+      margin: 20px 0;
+    }
+    
+    .score-display {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.1), rgba(0, 224, 164, 0.1));
+      border-radius: 16px;
+      border: 1px solid rgba(124, 92, 255, 0.2);
+    }
+    
+    .score-display h3 {
+      font-size: 24px;
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+    
+    .score-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .question-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .question-result.correct {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    
+    .question-result.incorrect {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    
+    /* ===== NEW: AI Tutor Hint Styles ===== */
+    .ai-hint {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1f2937;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(251, 191, 36, 0.3);
+      transform: translateX(-400px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      max-width: 350px;
+    }
+    
+    .ai-hint.show {
+      transform: translateX(0);
+    }
+    
+    .hint-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    
+    .hint-icon {
+      font-size: 20px;
+      animation: pulse 2s infinite;
+    }
+    
+    .hint-content h4 {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    
+    .hint-content p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    
+    /* ===== NEW: Points Notification Styles ===== */
+    .points-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1f2937;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(251, 191, 36, 0.3);
+      transform: translateX(400px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      max-width: 300px;
+    }
+    
+    .points-notification.show {
+      transform: translateX(0);
+    }
+    
+    .points-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .points-icon {
+      font-size: 24px;
+      animation: bounce 0.6s ease-in-out;
+    }
+    
+    .points-content h4 {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    
+    .points-content p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    /* ===== NEW: Level Up Notification Styles ===== */
+    .levelup-notification {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, #8b5cf6, #a855f7);
+      color: white;
+      padding: 24px 32px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4);
+      transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      z-index: 1000;
+      text-align: center;
+    }
+    
+    .levelup-notification.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    
+    .levelup-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .levelup-icon {
+      font-size: 48px;
+      animation: bounce 0.8s ease-in-out;
+    }
+    
+    .levelup-content h4 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .levelup-content p {
+      margin: 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    
+    /* ===== NEW: Real-World Problem Styles ===== */
+    .real-world-problem {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    
+    .problem-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    
+    .problem-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+    
+    .problem-meta {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    
+    .problem-description {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    
+    .problem-data {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 4px solid var(--green);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    
+    .problem-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    
+    .problem-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .problem-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124, 92, 255, 0.3);
+    }
+    
+    .problem-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .problem-btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    /* ===== NEW: User Profile Styles ===== */
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .level-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .points-display {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    
+    .ai-close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .ai-close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+    
+    .ai-tutor-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    
+    .ai-section {
+      margin-bottom: 24px;
+    }
+    
+    .ai-section h4 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .ai-recommendation {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .ai-recommendation:hover {
+      background: rgba(124, 92, 255, 0.1);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    
+    .ai-recommendation h5 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .ai-recommendation p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    
+    .ai-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .ai-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    .ai-stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    
+    .ai-stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    
+    .ai-hint-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 8px;
+    }
+    
+    .ai-hint-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124, 92, 255, 0.3);
+    }
+    
+
+  </style>
+</head>
+  <body>
+      <header id="header" style="opacity:0">
+      <div class="nav">
+        <div class="brand"><div class="logo">π</div> Prob Explorer</div>
+
+        <div class="theme-toggle">
+          <button id="themeToggle" class="theme-btn" aria-label="Toggle theme">
+            <div class="theme-icon">☀️</div>
+            <div class="theme-icon">🌙</div>
+          </button>
+        </div>
+        <div class="pill">Interactive slides • Grade‑6 friendly • Single file</div>
+      </div>
+    </header>
+
+  <main id="main-content" style="opacity:0">
+    <section class="hero">
+      <div>
+        <h1 class="h-title">Probability explained in simple stories</h1>
+        <p class="h-sub">Click a topic card to open a short, step‑by‑step slide show with pictures-in-words and small calculators.</p>
+        <div class="callout">Tip: The "Probability Handbook" card below is a special "Mega Tab" with detailed, textbook-like content.</div>
+      </div>
+      <div class="spark">
+        <ul style="margin:0; padding-left:18px; color:#d6e2ff">
+          <li>Cards → open slide decks with progress</li>
+          <li>Keyboard: <span class="mono">Esc</span> close, <span class="mono">←/→</span> move</li>
+          <li>Interactive: Bayes calc, Monty sim, Binomial, Poisson, Normal‑Z</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="grid" id="topicGrid">
+      <div class="loading-cards">
+        <div class="loading-card"></div>
+        <div class="loading-card"></div>
+        <div class="loading-card"></div>
+        <div class="loading-card"></div>
+        <div class="loading-card"></div>
+        <div class="loading-card"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-label="Topic slides">
+    <div class="backdrop" tabindex="-1" data-close></div>
+    <div class="deck" aria-live="polite">
+      <div class="deck-head">
+        <div class="topic-title" id="deckTitle">Topic</div>
+        <div style="flex:1; margin:0 12px">
+          <div class="progress" aria-label="Progress"><div id="bar" class="bar"></div></div>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-ghost" data-close>Close</button>
+          <button class="btn" id="prevBtn" aria-label="Previous (←)">← Prev</button>
+          <button class="btn btn-accent" id="nextBtn" aria-label="Next (→)">Next →</button>
+        </div>
+      </div>
+      <div id="slide" class="slide" tabindex="0"></div>
+      <div class="deck-foot">
+        <div id="dots" class="dots" aria-label="Slides navigation"></div>
+        <div class="small" id="counter">1 / n</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Page Load Animation -->
+  <div id="pageLoadAnimation" class="page-load-animation">
+    <div class="loading-logo">π</div>
+    <div class="loading-text">Loading Probability Explorer...</div>
+    <div class="loading-bar"></div>
+  </div>
+  
+  <!-- Word by Word Reveal Animation -->
+  <div id="wordReveal" class="word-reveal">
+    <div id="wordText" class="word-text">PROB</div>
+  </div>
+  
+  <div id="paintRoller" class="paint-roller"></div>
+  
+
+  
+
+  
+
+
+  <script>
+    // Enhanced Probability Explorer with improvements
+    document.addEventListener('DOMContentLoaded', function() {
+      
+
+      
+      // ===== NEW: Enhanced Keyboard Navigation =====
+      const KeyboardManager = {
+        init() {
+          document.addEventListener('keydown', this.handleKeyPress.bind(this));
+        },
+        
+        handleKeyPress(e) {
+          if (e.ctrlKey || e.metaKey) {
+            switch (e.key) {
+              case 'ArrowLeft':
+                e.preventDefault();
+                if (window.currentSlideIndex > 0) {
+                  window.prevSlide();
+                }
+                break;
+              case 'ArrowRight':
+                e.preventDefault();
+                if (window.currentSlideIndex < window.currentTopic?.slides.length - 1) {
+                  window.nextSlide();
+                }
+                break;
+              case 'Escape':
+                e.preventDefault();
+                if (document.getElementById('modal').classList.contains('open')) {
+                  closeModal();
+                }
+                break;
+            }
+          }
+        }
+      };
+      
+      // ===== NEW: Analytics Tracking =====
+      const Analytics = {
+        track(event, data = {}) {
+          const eventData = {
+            event,
+            timestamp: new Date().toISOString(),
+            topicId: window.currentTopic?.title || 'none',
+            slideIndex: window.currentSlideIndex || 0,
+            ...data
+          };
+          
+          // Store analytics locally (in a real app, send to analytics service)
+          const analytics = JSON.parse(localStorage.getItem('probExplorerAnalytics') || '[]');
+          analytics.push(eventData);
+          localStorage.setItem('probExplorerAnalytics', JSON.stringify(analytics));
+          
+          console.log('Analytics:', eventData);
+        }
+      };
+      
+      // ===== NEW: AI Tutor System =====
+      const AITutor = {
+        userProfile: JSON.parse(localStorage.getItem('aiTutorProfile') || '{}'),
+        
+        init() {
+          this.analyzeUserPatterns();
+          this.updateUserProfile();
+        },
+        
+        analyzeUserPatterns() {
+          const analytics = JSON.parse(localStorage.getItem('probExplorerAnalytics') || '[]');
+          const progress = ProgressTracker.data;
+          
+          // Analyze learning patterns
+          const patterns = {
+            preferredTopics: this.getPreferredTopics(analytics),
+            learningSpeed: this.calculateLearningSpeed(analytics),
+            weakAreas: this.identifyWeakAreas(progress),
+            studyHabits: this.analyzeStudyHabits(analytics),
+            quizPerformance: this.analyzeQuizPerformance(analytics)
+          };
+          
+          this.userProfile.patterns = patterns;
+          this.saveProfile();
+        },
+        
+        getPreferredTopics(analytics) {
+          const topicViews = {};
+          analytics.forEach(event => {
+            if (event.event === 'topic_opened') {
+              topicViews[event.topicId] = (topicViews[event.topicId] || 0) + 1;
+            }
+          });
+          return Object.entries(topicViews)
+            .sort(([,a], [,b]) => b - a)
+            .slice(0, 3)
+            .map(([topic]) => topic);
+        },
+        
+        calculateLearningSpeed(analytics) {
+          const slideViews = analytics.filter(e => e.event === 'slide_viewed');
+          if (slideViews.length < 2) return 'normal';
+          
+          const avgTimePerSlide = 30; // seconds (estimated)
+          const totalTime = slideViews.length * avgTimePerSlide;
+          const timeRange = analytics[analytics.length - 1].timestamp - analytics[0].timestamp;
+          const actualTime = new Date(timeRange).getTime() / 1000;
+          
+          const speedRatio = actualTime / totalTime;
+          if (speedRatio < 0.7) return 'fast';
+          if (speedRatio > 1.3) return 'slow';
+          return 'normal';
+        },
+        
+        identifyWeakAreas(progress) {
+          const weakAreas = [];
+          Object.keys(topics).forEach(topicId => {
+            const topicProgress = progress.slideProgress?.[topicId] || 0;
+            const totalSlides = topics[topicId].slides.length;
+            const completionRate = topicProgress / totalSlides;
+            
+            if (completionRate < 0.5) {
+              weakAreas.push(topicId);
+            }
+          });
+          return weakAreas;
+        },
+        
+        analyzeStudyHabits(analytics) {
+          const studySessions = this.groupIntoSessions(analytics);
+          return {
+            averageSessionLength: this.calculateAverageSessionLength(studySessions),
+            preferredTimeOfDay: this.getPreferredTimeOfDay(analytics),
+            sessionFrequency: studySessions.length
+          };
+        },
+        
+        groupIntoSessions(analytics) {
+          const sessions = [];
+          let currentSession = [];
+          
+          analytics.forEach(event => {
+            const eventTime = new Date(event.timestamp).getTime();
+            const lastEventTime = currentSession.length > 0 ? 
+              new Date(currentSession[currentSession.length - 1].timestamp).getTime() : 0;
+            
+            if (eventTime - lastEventTime > 30 * 60 * 1000) { // 30 minutes gap
+              if (currentSession.length > 0) {
+                sessions.push(currentSession);
+              }
+              currentSession = [event];
+            } else {
+              currentSession.push(event);
+            }
+          });
+          
+          if (currentSession.length > 0) {
+            sessions.push(currentSession);
+          }
+          
+          return sessions;
+        },
+        
+        calculateAverageSessionLength(sessions) {
+          if (sessions.length === 0) return 0;
+          const totalLength = sessions.reduce((sum, session) => {
+            const start = new Date(session[0].timestamp).getTime();
+            const end = new Date(session[session.length - 1].timestamp).getTime();
+            return sum + (end - start);
+          }, 0);
+          return totalLength / sessions.length / (1000 * 60); // minutes
+        },
+        
+        getPreferredTimeOfDay(analytics) {
+          const hourCounts = new Array(24).fill(0);
+          analytics.forEach(event => {
+            const hour = new Date(event.timestamp).getHours();
+            hourCounts[hour]++;
+          });
+          const maxHour = hourCounts.indexOf(Math.max(...hourCounts));
+          if (maxHour < 12) return 'morning';
+          if (maxHour < 17) return 'afternoon';
+          return 'evening';
+        },
+        
+        analyzeQuizPerformance(analytics) {
+          const quizEvents = analytics.filter(e => e.event === 'quiz_completed');
+          if (quizEvents.length === 0) return { averageScore: 0, improvement: 0 };
+          
+          const scores = quizEvents.map(e => e.score);
+          const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+          
+          // Calculate improvement trend
+          const recentScores = scores.slice(-3);
+          const olderScores = scores.slice(0, -3);
+          const recentAvg = recentScores.reduce((sum, score) => sum + score, 0) / recentScores.length;
+          const olderAvg = olderScores.length > 0 ? 
+            olderScores.reduce((sum, score) => sum + score, 0) / olderScores.length : recentAvg;
+          
+          return {
+            averageScore,
+            improvement: recentAvg - olderAvg
+          };
+        },
+        
+        getPersonalizedRecommendations() {
+          const recommendations = [];
+          
+          // Recommend weak areas
+          this.userProfile.patterns.weakAreas.forEach(topicId => {
+            recommendations.push({
+              type: 'weak_area',
+              topicId,
+              reason: 'You haven\'t completed this topic yet',
+              priority: 'high'
+            });
+          });
+          
+          // Recommend based on learning speed
+          if (this.userProfile.patterns.learningSpeed === 'fast') {
+            recommendations.push({
+              type: 'advanced_topic',
+              topicId: 'handbook',
+              reason: 'You learn quickly! Try the advanced handbook',
+              priority: 'medium'
+            });
+          }
+          
+          // Recommend based on quiz performance
+          if (this.userProfile.patterns.quizPerformance.averageScore < 70) {
+            recommendations.push({
+              type: 'practice',
+              topicId: 'conditional',
+              reason: 'More practice might help improve your scores',
+              priority: 'high'
+            });
+          }
+          
+          return recommendations;
+        },
+        
+        provideHint(topicId, slideIndex) {
+          const hints = {
+            conditional: [
+              "Remember: Conditional probability shrinks your sample space",
+              "Think about what you already know vs. what you're trying to find",
+              "Draw a Venn diagram to visualize the problem"
+            ],
+            bayes: [
+              "Start with your prior belief, then update with new evidence",
+              "The denominator is the total probability of the evidence",
+              "Think about false positives and false negatives"
+            ],
+            binomial: [
+              "Count the number of ways to get k successes in n trials",
+              "Each trial is independent with the same probability",
+              "Use the combination formula C(n,k)"
+            ]
+          };
+          
+          const topicHints = hints[topicId] || ["Try breaking the problem into smaller parts"];
+          const randomHint = topicHints[Math.floor(Math.random() * topicHints.length)];
+          
+          this.showHint(randomHint);
+        },
+        
+        showHint(hint) {
+          const hintElement = document.createElement('div');
+          hintElement.className = 'ai-hint';
+          hintElement.innerHTML = `
+            <div class="hint-content">
+              <span class="hint-icon">💡</span>
+              <div>
+                <h4>AI Tutor Hint</h4>
+                <p>${hint}</p>
+              </div>
+            </div>
+          `;
+          
+          document.body.appendChild(hintElement);
+          
+          setTimeout(() => hintElement.classList.add('show'), 100);
+          setTimeout(() => {
+            hintElement.classList.remove('show');
+            setTimeout(() => hintElement.remove(), 300);
+          }, 5000);
+        },
+        
+        updateUserProfile() {
+          this.userProfile.lastUpdated = new Date().toISOString();
+          this.userProfile.totalStudyTime = this.calculateTotalStudyTime();
+          this.userProfile.topicsCompleted = ProgressTracker.data.completedTopics?.length || 0;
+          this.saveProfile();
+        },
+        
+        calculateTotalStudyTime() {
+          const analytics = JSON.parse(localStorage.getItem('probExplorerAnalytics') || '[]');
+          const slideViews = analytics.filter(e => e.event === 'slide_viewed');
+          return slideViews.length * 30; // 30 seconds per slide estimate
+        },
+        
+        saveProfile() {
+          localStorage.setItem('aiTutorProfile', JSON.stringify(this.userProfile));
+        }
+      };
+      
+
+
+      
+      // ===== NEW: Real-World Problem Generator =====
+      const ProblemGenerator = {
+        scenarios: {
+          sports: {
+            basketball: [
+              {
+                title: "Free Throw Streak",
+                description: "A basketball player has a 75% free throw percentage. What's the probability they make 8 out of 10 free throws?",
+                topic: "binomial",
+                parameters: { n: 10, k: 8, p: 0.75 },
+                realData: "Based on NBA player statistics"
+              },
+              {
+                title: "Three-Point Contest",
+                description: "In a three-point contest, a player makes 40% of their shots. What's the probability they make exactly 5 out of 15 shots?",
+                topic: "binomial",
+                parameters: { n: 15, k: 5, p: 0.4 },
+                realData: "NBA Three-Point Contest data"
+              }
+            ],
+            baseball: [
+              {
+                title: "Batting Average",
+                description: "A baseball player has a .300 batting average. What's the probability they get at least 2 hits in 5 at-bats?",
+                topic: "binomial",
+                parameters: { n: 5, k: 2, p: 0.3 },
+                realData: "MLB batting statistics"
+              }
+            ]
+          },
+          medical: {
+            testing: [
+              {
+                title: "COVID-19 Testing",
+                description: "A COVID-19 test has 95% sensitivity and 98% specificity. If 2% of the population has COVID, what's the probability someone who tests positive actually has it?",
+                topic: "bayes",
+                parameters: { 
+                  pA: 0.02, 
+                  pBA: 0.95, 
+                  pB: 0.02 * 0.95 + 0.98 * 0.02 
+                },
+                realData: "Real COVID-19 test accuracy data"
+              },
+              {
+                title: "Cancer Screening",
+                description: "A mammogram has 90% sensitivity for breast cancer. If 1% of women have breast cancer, what's the probability a woman with a positive test actually has cancer?",
+                topic: "bayes",
+                parameters: { 
+                  pA: 0.01, 
+                  pBA: 0.9, 
+                  pB: 0.01 * 0.9 + 0.99 * 0.1 
+                },
+                realData: "Breast cancer screening statistics"
+              }
+            ]
+          },
+          finance: {
+            investment: [
+              {
+                title: "Stock Market Returns",
+                description: "A stock has a 60% chance of going up 10% and a 40% chance of going down 5%. What's the expected return?",
+                topic: "expectedValue",
+                parameters: { 
+                  outcomes: [0.1, -0.05], 
+                  probabilities: [0.6, 0.4] 
+                },
+                realData: "Historical stock market volatility data"
+              }
+            ]
+          },
+          weather: {
+            forecasting: [
+              {
+                title: "Rain Prediction",
+                description: "A weather model predicts rain with 80% accuracy. If it rains 30% of days, what's the probability it will rain given the model predicts rain?",
+                topic: "bayes",
+                parameters: { 
+                  pA: 0.3, 
+                  pBA: 0.8, 
+                  pB: 0.3 * 0.8 + 0.7 * 0.2 
+                },
+                realData: "Weather forecasting accuracy data"
+              }
+            ]
+          }
+        },
+        
+        generateProblem(category = null, topic = null) {
+          const availableScenarios = [];
+          
+          Object.keys(this.scenarios).forEach(cat => {
+            if (!category || cat === category) {
+              Object.keys(this.scenarios[cat]).forEach(subcat => {
+                this.scenarios[cat][subcat].forEach(problem => {
+                  if (!topic || problem.topic === topic) {
+                    availableScenarios.push({
+                      ...problem,
+                      category: cat,
+                      subcategory: subcat
+                    });
+                  }
+                });
+              });
+            }
+          });
+          
+          if (availableScenarios.length === 0) {
+            return this.generateFallbackProblem();
+          }
+          
+          const randomProblem = availableScenarios[Math.floor(Math.random() * availableScenarios.length)];
+          return this.formatProblem(randomProblem);
+        },
+        
+        formatProblem(problem) {
+          return {
+            title: problem.title,
+            description: problem.description,
+            category: problem.category,
+            subcategory: problem.subcategory,
+            topic: problem.topic,
+            parameters: problem.parameters,
+            realData: problem.realData,
+            difficulty: this.calculateDifficulty(problem),
+            estimatedTime: this.estimateTime(problem)
+          };
+        },
+        
+        calculateDifficulty(problem) {
+          const difficultyFactors = {
+            binomial: 2,
+            bayes: 4,
+            expectedValue: 3,
+            poisson: 3,
+            normal: 3
+          };
+          
+          return difficultyFactors[problem.topic] || 2;
+        },
+        
+        estimateTime(problem) {
+          const baseTime = {
+            binomial: 3,
+            bayes: 5,
+            expectedValue: 4,
+            poisson: 3,
+            normal: 4
+          };
+          
+          return baseTime[problem.topic] || 3;
+        },
+        
+        generateFallbackProblem() {
+          return {
+            title: "Coin Flip Challenge",
+            description: "What's the probability of getting exactly 3 heads in 5 coin flips?",
+            category: "basic",
+            subcategory: "coin_flip",
+            topic: "binomial",
+            parameters: { n: 5, k: 3, p: 0.5 },
+            realData: "Classic probability example",
+            difficulty: 1,
+            estimatedTime: 2
+          };
+        }
+      };
+      
+
+
+      const mainContent = document.getElementById('main-content');
+      const header = document.getElementById('header');
+
+      // ------------------------------
+      // Theme toggle functionality
+      // ------------------------------
+      const themeToggle = document.getElementById('themeToggle');
+      const paintRoller = document.getElementById('paintRoller');
+      let isDark = true;
+      
+      const savedTheme = localStorage.getItem('probExplorerTheme');
+      if (savedTheme === 'light') {
+        isDark = false;
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeToggle.classList.add('dark');
+      }
+      
+      function toggleTheme() {
+        isDark = !isDark;
+        const newTheme = isDark ? 'dark' : 'light';
+        
+        // Enhanced theme transition with improved timing
+        paintRoller.classList.add('active');
+        setTimeout(() => {
+          if (newTheme === 'dark') {
+            document.documentElement.removeAttribute('data-theme');
+            themeToggle.classList.remove('dark');
+            localStorage.setItem('probExplorerTheme', 'dark');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            themeToggle.classList.add('dark');
+            localStorage.setItem('probExplorerTheme', 'light');
+          }
+          paintRoller.classList.add('out');
+        }, 750);
+        
+        setTimeout(() => {
+          paintRoller.classList.remove('active', 'out');
+        }, 1500);
+      }
+      
+      themeToggle.addEventListener('click', toggleTheme);
+      
+      // Helper function for combinations (reused for binomial and hypergeometric)
+      function factorial(n) {
+          if (n < 0) return NaN;
+          if (n === 0) return 1;
+          let result = 1;
+          for (let i = 2; i <= n; i++) {
+              result *= i;
+          }
+          return result;
+      }
+      function combinations(n, k) {
+          if (k < 0 || k > n) return 0;
+          return factorial(n) / (factorial(k) * factorial(n - k));
+      }
+      
+      // ------------------------------
+      // Topics (Grade‑6 friendly wording)
+      // ------------------------------
+      const topics = {
+        handbook: {
+          title: 'Probability Handbook',
+          tag: 'Mega Tab',
+          blurb: 'Your complete guide to probability. The ultimate reference.',
+          slides: [
+            { type: 'handbook' }
+          ]
+        },
+        conditional: {
+          title: 'Conditional Probability',
+          tag: 'Core',
+          blurb: 'How likely is A if we already know B?',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Big Idea</h2>
+                <p>Conditional Probability answers this question: **"How likely is something to happen, if we already know that something else has happened?"**</p>
+                <p>Imagine your entire world of possibilities is a big circle. When you get new information, your world suddenly shrinks to just a tiny slice of that circle. Now you have to find the probability within that new, smaller world.</p>
+            `},
+            { type: 'quiz', questions: [
+              {
+                question: "What is conditional probability?",
+                options: [
+                  "The probability of an event happening",
+                  "The probability of an event given that another event has occurred",
+                  "The probability of two events happening together",
+                  "The probability of an event not happening"
+                ],
+                correctAnswer: 1,
+                explanation: "Conditional probability is the probability of an event occurring given that another event has already occurred."
+              },
+              {
+                question: "If P(A|B) = 0.5, what does this mean?",
+                options: [
+                  "Event A has a 50% chance of happening",
+                  "Event A has a 50% chance of happening given that B has occurred",
+                  "Events A and B both have 50% chance",
+                  "Event B has a 50% chance of happening"
+                ],
+                correctAnswer: 1,
+                explanation: "P(A|B) = 0.5 means that given event B has occurred, event A has a 50% probability of occurring."
+              }
+            ]},
+            { type: 'text', html: `
+                <h2>2. The Story: A Bag of Marbles</h2>
+                <p>You have a bag with 10 marbles: **6 red** and **4 blue**. You reach in and pull out a marble. What is the chance it is blue?</p>
+                <p>The total world is 10 marbles. The chance of picking a blue one is 4 out of 10, or **40%**.</p>
+                <p>Now, let's add a condition...</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. A Condition Appears</h2>
+                <p>You are told: **"The marble is NOT red."**</p>
+                <p>Your world just got smaller! You now know for a fact that the marble is one of the blue ones. The 6 red marbles are no longer part of your possible outcomes.</p>
+                <p>Your new, smaller world only has **4 marbles** in it.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. A New Probability</h2>
+                <p>Now, what is the chance the marble is blue, given it is not red?</p>
+                <p>In our new, shrunken world of only blue marbles, all 4 marbles are blue!</p>
+                <p>So the probability is now 4 out of 4, or **100%**. The condition changed everything.</p>
+            `},
+            { type: 'text', html: `
+                <h2>5. The Formula</h2>
+                <p>The math version of this story is the formula for conditional probability:</p>
+                <div class="formula">P(A|B) = P(A ∩ B) / P(B)</div>
+                <p>This means: "The chance of A, given B" is equal to "The chance of both A and B" divided by "The chance of B".</p>
+                <p>The P(B) in the bottom is the new, smaller world you're living in. It's the number you divide by.</p>
+            `},
+            { type: 'realWorldProblem', problem: null }
+          ]
+        },
+
+        bayes: {
+          title: "Bayes' Theorem",
+          tag: 'Must‑know',
+          blurb: 'Update your belief after seeing new evidence.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. Your Brain's Upgrade</h2>
+                <p>Bayes' Theorem is a rule for updating your belief about something after you get new information.</p>
+                <p>Imagine you have a guess about something (your **initial belief**). Then, you get a new piece of evidence. Bayes' Theorem helps you use that evidence to change your guess into a smarter, **updated belief**.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Story: A Rare Sickness</h2>
+                <p>Let's say a rare sickness affects **1%** of people. You take a test, and it comes back positive. The test is pretty good: it's correct **99%** of the time for sick people, and it's wrong for healthy people only **2%** of the time (a false positive).</p>
+                <p>You feel scared. You tested positive! So what's the real chance you have the sickness?</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Let's Break it Down</h2>
+                <ul>
+                    <li><strong>Your Initial Belief (P(A)):</strong> The chance you have the sickness before the test. This is the **1%** of the population, so P(A) = 0.01.</li>
+                    <li><strong>The Evidence (B):</strong> The test came back positive.</li>
+                    <li><strong>The Test's Goodness (P(B|A)):</strong> The chance of a positive test, given you are actually sick. This is **99%**, so P(B|A) = 0.99.</li>
+                    <li><strong>The Test's Badness (P(B|not A)):</strong> The chance of a positive test, even though you are healthy. This is the **2%** false positive rate.</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. The Total Chance of a Positive Test</h2>
+                <p>To use Bayes' Theorem, we need to know the total chance of a positive test happening for ANYONE, sick or healthy. We add the two groups together:</p>
+                <p><strong>Positive & Sick:</strong> (Chance of being sick) × (Chance of testing positive if sick) = 0.01 × 0.99 = 0.0099</p>
+                <p><strong>Positive & Healthy:</strong> (Chance of being healthy) × (Chance of testing positive if healthy) = 0.99 × 0.02 = 0.0198</p>
+                <p>The total chance of a positive test is **0.0099 + 0.0198 = 0.0297** (about 3%).</p>
+            `},
+            { type: 'text', html: `
+                <h2>5. The Big Reveal</h2>
+                <p>Now we plug everything into the Bayes' Theorem formula:</p>
+                <div class="formula">P(A|B) = P(B|A)P(A) / P(B)</div>
+                <div class="formula mono">P(Sickness|Positive) = (0.99 × 0.01) / 0.0297 ≈ 0.333</div>
+                <p>The chance that you actually have the sickness is only **33.3%**! It's much lower than you might have guessed. This is because the sickness is so rare that the false positives from healthy people are a bigger group than the true positives from sick people.</p>
+            `},
+            { type: 'bayesCalc' }
+          ]
+        },
+
+        ltp: {
+          title: 'Law of Total Probability',
+          tag: 'Core',
+          blurb: 'Break one big probability into smaller parts.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Split and Add" Rule</h2>
+                <p>The Law of Total Probability is like a roadmap. If you want to get to a final destination (Event B), you can find the total chance of getting there by adding up the chances of all the different roads you could have taken (Event A1, Event A2, etc.).</p>
+                <p>It's a way to calculate a total probability by breaking it down into smaller, easier-to-solve steps.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Story: The Two Factories</h2>
+                <p>Imagine two factories, Factory 1 and Factory 2, that make soccer balls. Factory 1 makes **60%** of all the soccer balls, and **2%** of the balls it makes are defective.</p>
+                <p>Factory 2 makes the other **40%** of the balls, but their machines are older, so **5%** of their balls are defective.</p>
+                <p>If you pick a soccer ball at random, what's the total chance it's defective?</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Let's Follow the Paths</h2>
+                <p>Think of it like a tree with two main branches: one for Factory 1 and one for Factory 2. Each branch then splits into two smaller branches: "Defective" and "Not Defective".</p>
+                <p><strong>Path 1 (Factory 1):</strong>
+                <br>Go down the Factory 1 branch (0.60 chance), then the Defective branch (0.02 chance).
+                <br>Total chance for this path: 0.60 × 0.02 = **0.012**</p>
+                <p><strong>Path 2 (Factory 2):</strong>
+                <br>Go down the Factory 2 branch (0.40 chance), then the Defective branch (0.05 chance).
+                <br>Total chance for this path: 0.40 × 0.05 = **0.020**</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. The Final Answer</h2>
+                <p>To find the total chance of getting a defective ball, you just add up the chances of all the paths that end in "Defective":</p>
+                <div class="formula mono">P(Defective) = P(Path 1) + P(Path 2) = 0.012 + 0.020 = 0.032</div>
+                <p>So, there is a **3.2%** chance that a randomly chosen soccer ball will be defective. This is the Law of Total Probability in action!</p>
+            `}
+          ]
+        },
+
+        expectedValue: {
+          title: 'Expected Value & Variance',
+          tag: 'New',
+          blurb: 'Find the average outcome and its risk.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Long-Term Average"</h2>
+                <p>Expected Value is the average outcome you would get if you did a task over and over again, an infinite number of times. It’s not an outcome that has to be possible in a single try. For example, if you flip a coin, the expected value of heads is 0.5, but you can only get 0 or 1 head!</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Story: The Lottery Ticket</h2>
+                <p>A lottery ticket costs $1. You have a 1% chance of winning a $100 prize and a 99% chance of winning nothing. What is your expected value?</p>
+                <p>We take the value of each outcome and multiply it by its probability, then add them up.</p>
+                <ul>
+                    <li>Winning: ($100 prize - $1 cost) * 0.01 = $0.99</li>
+                    <li>Losing: ($0 prize - $1 cost) * 0.99 = -$0.99</li>
+                </ul>
+                <p>Expected Value = $0.99 + (-$0.99) = $0.00. On average, you break even!
+            `},
+            { type: 'text', html: `
+                <h2>3. What is Variance?</h2>
+                <p>Variance is a measure of how spread out the outcomes are. It tells you the "risk" or "surprise" of an event. Low variance means outcomes are very close to the expected value. High variance means outcomes are far apart from each other and the average.</p>
+                <p>In our lottery example, the outcomes are very spread out (-$1 vs. $99). The variance would be high!</p>
+            `},
+            { type: 'expectedValueCalc' }
+          ]
+        },
+
+        birthdayProblem: {
+          title: 'The Birthday Problem',
+          tag: 'New',
+          blurb: 'How many people until two share a birthday?',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Surprising Problem</h2>
+                <p>The Birthday Problem asks: **How many people do you need in a room until there is a 50% chance that at least two of them share a birthday?**</p>
+                <p>Most people guess a very high number, like 180 or more. The real answer is much, much lower!</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Trick: Find the Opposite</h2>
+                <p>It's hard to calculate the chance that "at least two people" share a birthday. It's much easier to find the opposite: **the chance that NO ONE shares a birthday**.</p>
+                <p>To do that, we find the probability that each person has a unique birthday. We assume 365 days in a year.</p>
+                <ul>
+                    <li>First person: 365/365 chance of a unique birthday.</li>
+                    <li>Second person: 364/365 chance of a unique birthday.</li>
+                    <li>Third person: 363/365 chance of a unique birthday.</li>
+                </ul>
+                <p>And so on.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>The chance that no one shares a birthday is a multiplication of these probabilities:</p>
+                <div class="formula">P(no match) = P(365, n) / 365^n</div>
+                <p>Where P(365, n) is the permutation formula, which counts the number of ways to arrange birthdays for n people with no overlap.</p>
+                <p>The chance that at least one match exists is simply: **1 - P(no match)**.
+            `},
+            { type: 'text', html: `
+                <h2>4. The Big Reveal!</h2>
+                <p>What's the magic number? Try it out in the calculator. You'll see that by the time you get to **23 people**, the chance of a match is over 50%! And by 70 people, it's almost 100%!
+            `},
+            { type: 'birthdayCalc' }
+          ]
+        },
+
+        binomial: {
+          title: 'Binomial Distribution',
+          tag: 'Discrete',
+          blurb: 'n tries, each with success chance p. Count successes.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Counting Machine</h2>
+                <p>The Binomial Distribution is a probability tool that counts how many "successes" you get in a series of tries. It's used when you have a simple experiment that you repeat over and over again, and each time you get a "yes" or a "no".</p>
+                <p>Think of a basketball player taking a bunch of free throws. Will he make 5 out of 10 shots? This is a perfect problem for the Binomial Distribution.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Four Rules</h2>
+                <p>To use this tool, your experiment must follow four rules:</p>
+                <ul>
+                    <li>**1. Fixed tries (n):** You must know exactly how many times you will try. (e.g., 10 free throws)</li>
+                    <li>**2. Two outcomes:** Each try must have only two results: "success" or "failure". (e.g., Make or Miss)</li>
+                    <li>**3. Independent tries:** Each try is its own event. The result of one try does not affect the next. (e.g., Making the first shot doesn't change your skill for the second)</li>
+                    <li>**4. Same chance (p):** The chance of success must be the same for every single try. (e.g., A 70% chance to make every free throw)</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula in Parts</h2>
+                <p>The formula looks scary, but it's just a way to count and multiply.</p>
+                <div class="formula">P(X=k) = C(n,k) × p^k × (1-p)^{n-k}</div>
+                <ul>
+                    <li>**C(n,k):** This part counts all the different ways you could get **k** successes in **n** tries.</li>
+                    <li>**p^k:** This is the probability of getting all your **k** successes.</li>
+                    <li>**(1-p)^{n-k}:** This is the probability of getting all your **failures**.</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. The Chart: A Probability Map</h2>
+                <p>The chart below shows the probability of *every* possible number of successes. The tallest bar is the most likely outcome. It's often close to the Mean, which is just $n \times p$.</p>
+                <p>The height of each bar is the probability of getting that exact number of successes. Watch the chart change as you adjust the numbers in the calculator!</p>
+            `},
+            { type: 'binomialCalc' }
+          ]
+        },
+
+        hypergeometric: {
+          title: 'Hypergeometric Distribution',
+          tag: 'New',
+          blurb: 'Probability of successes without replacement.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "No Do-Overs" Rule</h2>
+                <p>The Hypergeometric Distribution is a lot like the Binomial Distribution, but it's used when you are **not replacing** the items you pick. This means the probability of success changes with every new pick.</p>
+                <p>Imagine you have a bag with 20 balls: 5 are red and 15 are blue. You pull out 3 balls without putting them back. The chance of picking a red ball changes with every pick!</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Formula</h2>
+                <p>The formula is a bit more complex, but it's based on combinations:</p>
+                <div class="formula">P(X=k) = [C(K,k) C(N-K, n-k)] / C(N,n)</div>
+                <p>Where:</p>
+                <ul>
+                    <li>**N:** Total number of items in the population (e.g., 20 balls in the bag)</li>
+                    <li>**K:** Total number of "successes" in the population (e.g., 5 red balls)</li>
+                    <li>**n:** Number of items you are drawing (e.g., 3 balls)</li>
+                    <li>**k:** Number of "successes" you want to find (e.g., 2 red balls)</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Story: The Deck of Cards</h2>
+                <p>Let's find the chance of drawing 2 Aces in a 5-card hand from a standard 52-card deck.</p>
+                <ul>
+                    <li>**N:** 52 (total cards)</li>
+                    <li>**K:** 4 (total Aces)</li>
+                    <li>**n:** 5 (number of cards you draw)</li>
+                    <li>**k:** 2 (number of Aces you want)</li>
+                </ul>
+            `},
+            { type: 'hypergeometricCalc' }
+          ]
+        },
+
+        poisson: {
+          title: 'Poisson Distribution',
+          tag: 'Discrete',
+          blurb: 'Counts of rare events in a time or area.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Counting Machine for Rare Events</h2>
+                <p>The Poisson Distribution is another counting tool, but it's perfect for things that are rare and happen over a period of time or space. You don't have a fixed number of tries, just a fixed interval.</p>
+                <p>Think of it like this: How many shooting stars will you see in an hour? How many emails will you get in a day? These are perfect Poisson problems.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Main Idea</h2>
+                <p>The only thing you need to know is the **average rate of events**, which is called **lambda (λ)**. The Poisson Distribution then tells you the chance of seeing any other number of events.</p>
+                <p>If you get an average of 5 emails per hour, you can use the Poisson Distribution to find the chance of getting exactly 3 emails, or exactly 8 emails, or zero emails.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>The formula uses the average rate, lambda (λ), and the number of events you want to find, k.</p>
+                <div class="formula">P(X=k) = (e^{-λ} λ^k) / k!</div>
+                <p>Don't worry about the letters! Just know that this formula can give you the probability of a specific number of events based on the average rate.</p>
+                <p>What's cool is that for a Poisson distribution, the **mean (average) is equal to the variance (spread)**. They are both just λ!</p>
+            `},
+            { type: 'poissonCalc' }
+          ]
+        },
+
+        geometric: {
+          title: 'Geometric Distribution',
+          tag: 'Discrete',
+          blurb: 'How many tries until the first success?',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. A "First Try" Counting Tool</h2>
+                <p>The Geometric Distribution is a very focused counting tool. It answers one simple question: **"How many tries will it take to get my FIRST success?"**</p>
+                <p>Think of trying to get a bullseye with a dart. You keep throwing until you hit the bullseye. The Geometric Distribution tells you the chance that it will take you 1 try, or 5 tries, or 10 tries.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Simple Formula</h2>
+                <p>The formula is based on two simple ideas:</p>
+                <ul>
+                    <li>The chance of success (p)</li>
+                    <li>The chance of failure (1-p)</li>
+                </ul>
+                <div class="formula">P(X=k) = (1-p)^{k-1} p</div>
+                <p>This means: you fail **k-1** times, and then you finally succeed on the **k-th** try. The formula just multiplies the probabilities of all those failures and then the one success.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The "No Memory" Rule</h2>
+                <p>The Geometric Distribution has a special property called the **Memoryless Property**. It sounds fancy but it's simple:</p>
+                <p>**Past failures do not affect your chances of success on the next try.**</p>
+                <p>If you've flipped a coin 20 times and it's always been tails, the chance of getting heads on the next flip is **still 50%**. The coin doesn't "remember" what happened before.</p>
+            `}
+          ]
+        },
+
+        normal: {
+          title: 'Normal Distribution',
+          tag: 'Continuous',
+          blurb: 'The famous "bell curve" of probability.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Bell Curve</h2>
+                <p>The Normal Distribution is so famous you probably already know its shape: the beautiful **"bell curve"**.</p>
+                <p>Many things in the real world follow this shape: people's heights, test scores, and even the sizes of eggs laid by chickens. Most people are "average" (the tall part of the bell), and very few people are extremely short or extremely tall (the flat tails of the bell).</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Two Key Numbers</h2>
+                <p>The bell curve is completely defined by just two numbers:</p>
+                <ul>
+                    <li>**Mean (μ):** This is the average value. It's the highest point of the bell curve, right in the center.</li>
+                    <li>**Standard Deviation (σ):** This tells you how "spread out" the data is. A small standard deviation means the curve is tall and skinny; a large one means it's short and wide.</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Empirical Rule</h2>
+                <p>The "68-95-99.7 Rule" is a super useful shortcut for bell curves:</p>
+                <ul>
+                    <li>About **68%** of the data is within 1 standard deviation of the mean.</li>
+                    <li>About **95%** of the data is within 2 standard deviations of the mean.</li>
+                    <li>About **99.7%** of the data is within 3 standard deviations of the mean.</li>
+                </ul>
+                <p>This means almost everything is very close to the average!</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. What's a Z-Score?</h2>
+                <p>A Z-score is a number that tells you how many standard deviations away from the mean a value is. It's a way to "standardize" things so you can compare them easily.</p>
+                <p>For example, if you got a score of 85 on a test, and the average was 70, you did better than average. But how much better? The Z-score tells you exactly how many standard deviations away you are.</p>
+            `},
+            { type: 'text', html: `
+                <h2>5. The Formula</h2>
+                <div class="formula">Z = (x - μ) / σ</div>
+                <p>You take your score (x), subtract the average (μ), and divide by the standard deviation (σ). Let's try it with the calculator below!</p>
+            `},
+            { type: 'normalCalc' }
+          ]
+        },
+
+        monty: {
+          title: 'Monty Hall (Switch or Stay?)',
+          tag: 'Interactive',
+          blurb: 'Play the game and see why switching wins more.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Setup</h2>
+                <p>Imagine you're on a TV game show. The host, Monty Hall, stands in front of three closed doors: Door 1, Door 2, and Door 3.</p>
+                <p>Behind **one** door is a brand new car! Behind the other **two** doors are hungry goats.</p>
+                <p>You have to pick one door. Your job is to win the car!</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Your First Pick</h2>
+                <p>You decide to pick Door 1. Right now, what is your chance of winning?</p>
+                <p>Since the car could be behind any of the three doors, your chance of being correct is **1 out of 3**, or **33.3%**. That also means you have a **2 out of 3**, or **66.7%** chance of being wrong and picking a goat.</p>
+                <p>The game is about to change, though!</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Monty's Turn</h2>
+                <p>The host, Monty, who knows what's behind every door, now opens one of the other doors (not the one you picked) and reveals a goat. He will **always** open a door with a goat behind it.</p>
+                <p>Let's say you picked Door 1, and Monty opens Door 3 to show a goat.</p>
+                <p>Now, two doors remain: your first choice (Door 1) and the other closed door (Door 2). The host asks you: **"Do you want to stick with Door 1, or switch to Door 2?"**</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. The Big Question</h2>
+                <p>Does the new information change your probability? Most people think the chance is now 50/50. After all, there are only two doors left. But that's a clever trick!</p>
+                <p>The key is what the host **knew**. He didn't just open a door at random. He specifically opened a door to show a goat. This gives you information that changes the odds!</p>
+            `},
+            { type: 'text', html: `
+                <h2>5. The Stay Strategy</h2>
+                <p>If you decide to **stay** with your first choice (Door 1), your chance of winning is still the same as it was at the beginning: **1/3**. The host's action didn't change what was behind your door. You are only winning if you guessed correctly on your very first try.</p>
+            `},
+            { type: 'text', html: `
+                <h2>6. The Switch Strategy</h2>
+                <p>If you decide to **switch** to the other closed door (Door 2), your chance of winning is **2/3**. This is because you win if you were wrong on your first guess!</p>
+                <p>Remember how your first guess had a 2/3 chance of being wrong? When you are wrong, the car is behind one of the other two doors. The host shows you one of them is a goat, so the other one **must** be the car. Switching is the smarter choice!</p>
+            `},
+            { type: 'text', html: `
+                <h2>7. A Simpler Picture</h2>
+                <p>Imagine there were 100 doors, with one car and 99 goats. You pick Door 1. You have a 1% chance of being right.</p>
+                <p>Monty now opens **98** other doors, all with goats. Only your door and one other door are left.</p>
+                <p>Now, do you think your 1% chance door is more likely to have the car than the one door Monty didn't open? Of course not! The other door has a 99% chance! The host has given you a giant clue.</p>
+            `},
+            { type: 'text', html: `
+                <h2>8. Your Turn to Play!</h2>
+                <p>Try the game yourself with the simulator below. Play it a few times to get the feel of it. Then, click "Run 100 times" to see the real numbers in action!</p>
+            `},
+            { type: 'montySim' }
+          ]
+        },
+
+        // ===== NEW TOPICS ADDED =====
+        
+        chiSquare: {
+          title: 'Chi-Square Distribution',
+          tag: 'Advanced',
+          blurb: 'Testing relationships between categorical variables.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Goodness of Fit" Test</h2>
+                <p>The Chi-Square Distribution is used to test whether observed data matches what we would expect to see. It's perfect for questions like: "Does this coin really have a 50/50 chance?" or "Are these categories distributed evenly?"</p>
+                <p>Think of it as a way to measure how "surprised" we should be by our data compared to our expectations.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Formula</h2>
+                <p>The Chi-Square statistic is calculated by comparing observed values (O) with expected values (E):</p>
+                <div class="formula">χ² = Σ[(O - E)² / E]</div>
+                <p>We square the differences, divide by the expected values, and sum them all up. The bigger this number, the more our data differs from what we expected.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Degrees of Freedom</h2>
+                <p>The shape of the Chi-Square distribution depends on "degrees of freedom" (df). For a goodness-of-fit test with k categories, df = k - 1.</p>
+                <p>More degrees of freedom means the distribution becomes more normal-looking and less skewed.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Real-World Example</h2>
+                <p>Imagine you flip a coin 100 times and get 45 heads and 55 tails. Is this coin fair?</p>
+                <ul>
+                    <li><strong>Expected:</strong> 50 heads, 50 tails</li>
+                    <li><strong>Observed:</strong> 45 heads, 55 tails</li>
+                    <li><strong>Chi-Square:</strong> (45-50)²/50 + (55-50)²/50 = 1.0</li>
+                </ul>
+                <p>With df = 1, this gives us a p-value that tells us if this difference is statistically significant.</p>
+            `}
+          ]
+        },
+
+        fDistribution: {
+          title: 'F-Distribution',
+          tag: 'Advanced',
+          blurb: 'Comparing variances between groups.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Variance Comparison Tool</h2>
+                <p>The F-Distribution is used to compare the variances (spread) of two different groups. It's named after Ronald Fisher, a famous statistician.</p>
+                <p>Think of it as asking: "Are these two groups equally spread out, or is one group more variable than the other?"</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The F-Ratio</h2>
+                <p>The F-statistic is simply the ratio of two sample variances:</p>
+                <div class="formula">F = s₁² / s₂²</div>
+                <p>Where s₁² is the larger variance and s₂² is the smaller variance. This ensures F is always ≥ 1.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Degrees of Freedom</h2>
+                <p>The F-distribution has two degrees of freedom parameters:</p>
+                <ul>
+                    <li><strong>df₁:</strong> degrees of freedom for the numerator (larger variance)</li>
+                    <li><strong>df₂:</strong> degrees of freedom for the denominator (smaller variance)</li>
+                </ul>
+                <p>For sample variances, df = n - 1 for each group.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>The F-distribution is commonly used in:</p>
+                <ul>
+                    <li><strong>ANOVA:</strong> Testing if multiple groups have the same mean</li>
+                    <li><strong>Quality Control:</strong> Comparing variability between production lines</li>
+                    <li><strong>Research:</strong> Testing if experimental groups differ in variability</li>
+                </ul>
+            `}
+          ]
+        },
+
+        confidenceIntervals: {
+          title: 'Confidence Intervals',
+          tag: 'Inference',
+          blurb: 'Estimating population parameters with uncertainty.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Range of Uncertainty</h2>
+                <p>A confidence interval gives us a range of values where we think the true population parameter (like a mean or proportion) probably lies.</p>
+                <p>Instead of saying "the average height is exactly 5'8"", we say "we're 95% confident the average height is between 5'7" and 5'9"".</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The 95% Confidence Level</h2>
+                <p>When we say "95% confidence interval", we mean that if we repeated our sampling process many times, 95% of our intervals would contain the true population parameter.</p>
+                <p>This doesn't mean there's a 95% chance our specific interval contains the true value - it either does or doesn't!</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>For a population mean with known standard deviation:</p>
+                <div class="formula">CI = x̄ ± z(α/2) × (σ/√n)</div>
+                <p>Where:</p>
+                <ul>
+                    <li><strong>x̄:</strong> sample mean</li>
+                    <li><strong>z(α/2):</strong> critical value from normal distribution</li>
+                    <li><strong>σ:</strong> population standard deviation</li>
+                    <li><strong>n:</strong> sample size</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. Margin of Error</h2>
+                <p>The margin of error is the "±" part of the confidence interval. It depends on:</p>
+                <ul>
+                    <li><strong>Confidence level:</strong> Higher confidence = wider interval</li>
+                    <li><strong>Sample size:</strong> Larger sample = narrower interval</li>
+                    <li><strong>Population variability:</strong> More variable = wider interval</li>
+                </ul>
+            `}
+          ]
+        },
+
+        hypothesisTesting: {
+          title: 'Hypothesis Testing',
+          tag: 'Inference',
+          blurb: 'Testing claims about population parameters.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Scientific Method</h2>
+                <p>Hypothesis testing is the statistical version of the scientific method. We make a claim (hypothesis), collect data, and see if the data supports or contradicts our claim.</p>
+                <p>It's like being a detective: we start with a theory and look for evidence.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Null vs Alternative</h2>
+                <p>We always test two hypotheses:</p>
+                <ul>
+                    <li><strong>Null Hypothesis (H₀):</strong> The "status quo" or "no effect" hypothesis. This is what we assume is true unless we have strong evidence against it.</li>
+                    <li><strong>Alternative Hypothesis (H₁):</strong> The "something is happening" hypothesis. This is what we want to prove.</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. The P-Value</h2>
+                <p>The p-value is the probability of seeing our data (or more extreme data) if the null hypothesis is true.</p>
+                <p>If p < 0.05, we say the result is "statistically significant" and reject the null hypothesis.</p>
+                <p>Think of it as: "How surprised should I be by this data if nothing special is happening?"</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Type I and Type II Errors</h2>
+                <p>We can make two types of mistakes:</p>
+                <ul>
+                    <li><strong>Type I Error:</strong> Rejecting the null when it's true (false positive)</li>
+                    <li><strong>Type II Error:</strong> Failing to reject the null when it's false (false negative)</li>
+                </ul>
+                <p>The significance level (α) controls the probability of Type I errors.</p>
+            `}
+          ]
+        },
+
+        exponential: {
+          title: 'Exponential Distribution',
+          tag: 'Continuous',
+          blurb: 'Time between events in a Poisson process.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Waiting Time" Distribution</h2>
+                <p>The Exponential Distribution models the time between events in a Poisson process. It's the continuous counterpart to the Geometric distribution.</p>
+                <p>Think of it as: "How long do I have to wait for the next event to happen?"</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Memoryless Property</h2>
+                <p>The Exponential distribution has a unique property: it's memoryless. This means the probability of an event happening in the next minute doesn't depend on how long you've already been waiting.</p>
+                <p>If you've been waiting for a bus for 10 minutes, the chance of it arriving in the next minute is the same as if you just started waiting!</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>The probability density function is:</p>
+                <div class="formula">f(x) = λe^(-λx)</div>
+                <p>Where λ (lambda) is the rate parameter - the average number of events per unit time.</p>
+                <p>The mean is 1/λ and the variance is 1/λ².</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Real-World Examples</h2>
+                <p>The Exponential distribution is used for:</p>
+                <ul>
+                    <li><strong>Time between phone calls</strong> at a call center</li>
+                    <li><strong>Time between earthquakes</strong> in a region</li>
+                    <li><strong>Lifespan of electronic components</strong></li>
+                    <li><strong>Time between customer arrivals</strong> at a store</li>
+                </ul>
+            `}
+          ]
+        },
+
+        uniform: {
+          title: 'Uniform Distribution',
+          tag: 'Continuous',
+          blurb: 'Equal probability for all values in a range.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Fair" Distribution</h2>
+                <p>The Uniform Distribution is the simplest continuous distribution. Every value in a given range has exactly the same probability of occurring.</p>
+                <p>Think of it as a perfectly fair game where no outcome is more likely than any other.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Shape</h2>
+                <p>The uniform distribution forms a perfect rectangle. The height is constant (1/(b-a)) and the width is the range (b-a).</p>
+                <p>This makes it very easy to calculate probabilities - they're just areas of rectangles!</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>For a uniform distribution on [a, b]:</p>
+                <div class="formula">f(x) = 1/(b-a) for a ≤ x ≤ b</div>
+                <p>The mean is (a+b)/2 and the variance is (b-a)²/12.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>Uniform distributions are used for:</p>
+                <ul>
+                    <li><strong>Random number generation</strong> in computers</li>
+                    <li><strong>Fair games</strong> like rolling dice</li>
+                    <li><strong>Quality control</strong> when defects are equally likely</li>
+                    <li><strong>Simulation studies</strong> when no prior knowledge exists</li>
+                </ul>
+            `}
+          ]
+        },
+
+        gamma: {
+          title: 'Gamma Distribution',
+          tag: 'Advanced',
+          blurb: 'Sum of exponential random variables.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Sum of Waiting Times"</h2>
+                <p>The Gamma Distribution models the sum of several exponential random variables. It's like asking: "How long until the k-th event happens?"</p>
+                <p>If you're waiting for 3 buses to arrive, the total waiting time follows a Gamma distribution.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Two Parameters</h2>
+                <p>The Gamma distribution has two parameters:</p>
+                <ul>
+                    <li><strong>k (shape):</strong> The number of events you're waiting for</li>
+                    <li><strong>θ (scale):</strong> The average time between events</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. Special Cases</h2>
+                <p>The Gamma distribution includes several other distributions as special cases:</p>
+                <ul>
+                    <li><strong>k = 1:</strong> Exponential distribution</li>
+                    <li><strong>k = n/2, θ = 2:</strong> Chi-square distribution with n degrees of freedom</li>
+                    <li><strong>k = 1, θ = 1:</strong> Standard exponential</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>Gamma distributions are used for:</p>
+                <ul>
+                    <li><strong>Insurance:</strong> Modeling claim amounts</li>
+                    <li><strong>Queuing theory:</strong> Service times in systems</li>
+                    <li><strong>Reliability:</strong> Time until system failure</li>
+                    <li><strong>Bayesian statistics:</strong> Prior distributions</li>
+                </ul>
+            `}
+          ]
+        },
+
+        beta: {
+          title: 'Beta Distribution',
+          tag: 'Advanced',
+          blurb: 'Modeling probabilities and proportions.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Probability of a Probability"</h2>
+                <p>The Beta Distribution is perfect for modeling probabilities and proportions. It's bounded between 0 and 1, making it ideal for representing uncertainty about probabilities.</p>
+                <p>Think of it as: "What's the probability that this coin has a 60% chance of heads?"</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Two Shape Parameters</h2>
+                <p>The Beta distribution has two parameters α and β that control its shape:</p>
+                <ul>
+                    <li><strong>α = β = 1:</strong> Uniform distribution on [0,1]</li>
+                    <li><strong>α > β:</strong> Skewed toward higher values</li>
+                    <li><strong>α < β:</strong> Skewed toward lower values</li>
+                    <li><strong>α = β > 1:</strong> Symmetric, peaked in the middle</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. Conjugate Prior</h2>
+                <p>The Beta distribution is the conjugate prior for the Binomial distribution. This means if you start with a Beta prior and observe Binomial data, your posterior is also Beta.</p>
+                <p>This makes it very useful in Bayesian statistics!</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>Beta distributions are used for:</p>
+                <ul>
+                    <li><strong>Bayesian inference:</strong> Updating beliefs about probabilities</li>
+                    <li><strong>Quality control:</strong> Modeling defect rates</li>
+                    <li><strong>Machine learning:</strong> Modeling click-through rates</li>
+                    <li><strong>Project management:</strong> Modeling completion probabilities</li>
+                </ul>
+            `}
+          ]
+        },
+
+        weibull: {
+          title: 'Weibull Distribution',
+          tag: 'Advanced',
+          blurb: 'Modeling failure times and reliability.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The Reliability Distribution</h2>
+                <p>The Weibull Distribution is widely used in reliability engineering and survival analysis. It's very flexible and can model many different types of failure patterns.</p>
+                <p>It's named after Waloddi Weibull, who used it to model the strength of materials.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Two Parameters</h2>
+                <p>The Weibull distribution has two key parameters:</p>
+                <ul>
+                    <li><strong>k (shape):</strong> Controls the shape of the distribution</li>
+                    <li><strong>λ (scale):</strong> Controls the scale (spread) of the distribution</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. Shape Parameter Effects</h2>
+                <p>The shape parameter k creates different failure patterns:</p>
+                <ul>
+                    <li><strong>k < 1:</strong> Decreasing failure rate (early failures)</li>
+                    <li><strong>k = 1:</strong> Constant failure rate (exponential)</li>
+                    <li><strong>k > 1:</strong> Increasing failure rate (wear-out failures)</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>Weibull distributions are used for:</p>
+                <ul>
+                    <li><strong>Reliability analysis:</strong> Predicting when systems will fail</li>
+                    <li><strong>Survival analysis:</strong> Medical research and life expectancy</li>
+                    <li><strong>Weather forecasting:</strong> Wind speed distributions</li>
+                    <li><strong>Manufacturing:</strong> Quality control and warranty analysis</li>
+                </ul>
+            `}
+          ]
+        },
+
+        logNormal: {
+          title: 'Log-Normal Distribution',
+          tag: 'Advanced',
+          blurb: 'When the logarithm is normally distributed.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Multiplicative" Normal</h2>
+                <p>The Log-Normal Distribution is used when the logarithm of a variable follows a normal distribution. It's perfect for data that's always positive and skewed to the right.</p>
+                <p>Think of it as: if you multiply many small factors together, the result follows a log-normal distribution.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Relationship</h2>
+                <p>If X follows a log-normal distribution, then ln(X) follows a normal distribution.</p>
+                <p>This means we can use normal distribution properties to understand log-normal data by taking logarithms.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. Real-World Examples</h2>
+                <p>Log-normal distributions appear in:</p>
+                <ul>
+                    <li><strong>Income distributions:</strong> Most people earn modest amounts, few earn very high amounts</li>
+                    <li><strong>Stock prices:</strong> Returns are often log-normally distributed</li>
+                    <li><strong>Particle sizes:</strong> In materials science and geology</li>
+                    <li><strong>Biological measurements:</strong> Body weights, lengths, etc.</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. Properties</h2>
+                <p>Key properties of the log-normal distribution:</p>
+                <ul>
+                    <li><strong>Always positive:</strong> X > 0</li>
+                    <li><strong>Right-skewed:</strong> Long tail to the right</li>
+                    <li><strong>Multiplicative:</strong> Products of log-normal variables are log-normal</li>
+                    <li><strong>Heavy-tailed:</strong> More extreme values than normal distribution</li>
+                </ul>
+            `}
+          ]
+        },
+
+        tDistribution: {
+          title: 'T-Distribution',
+          tag: 'Inference',
+          blurb: 'Small sample inference when variance is unknown.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Small Sample" Normal</h2>
+                <p>The T-Distribution (Student's t) is used when we have small samples and don't know the population standard deviation. It's like a "fatter" version of the normal distribution.</p>
+                <p>It was developed by William Gosset, who published under the pseudonym "Student".</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Degrees of Freedom</h2>
+                <p>The shape of the t-distribution depends on degrees of freedom (df). As df increases, the t-distribution becomes more and more like the normal distribution.</p>
+                <p>For df ≥ 30, the t-distribution is practically indistinguishable from the normal distribution.</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. When to Use T</h2>
+                <p>Use the t-distribution when:</p>
+                <ul>
+                    <li><strong>Small sample size</strong> (n < 30)</li>
+                    <li><strong>Unknown population standard deviation</strong></li>
+                    <li><strong>Normal population</strong> (or approximately normal)</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>The t-distribution is used for:</p>
+                <ul>
+                    <li><strong>Confidence intervals</strong> for population means</li>
+                    <li><strong>Hypothesis tests</strong> about population means</li>
+                    <li><strong>Paired t-tests</strong> for before/after comparisons</li>
+                    <li><strong>Two-sample t-tests</strong> for comparing groups</li>
+                </ul>
+            `}
+          ]
+        },
+
+        centralLimit: {
+          title: 'Central Limit Theorem',
+          tag: 'Fundamental',
+          blurb: 'Why normal distributions are everywhere.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Magic" Theorem</h2>
+                <p>The Central Limit Theorem (CLT) is one of the most important results in statistics. It explains why normal distributions appear so often in the real world.</p>
+                <p>It states that the sum (or average) of many independent random variables will be approximately normally distributed, regardless of the original distributions.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. The Key Insight</h2>
+                <p>Even if individual measurements are not normally distributed, when you take the average of many measurements, that average will be approximately normal.</p>
+                <p>This is why we can use normal distribution methods even when our data doesn't look normal!</p>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Formula</h2>
+                <p>For a sample mean X̄ from a population with mean μ and standard deviation σ:</p>
+                <div class="formula">X̄ ~ N(μ, σ/√n)</div>
+                <p>As n gets larger, the distribution of X̄ gets closer to normal, regardless of the original population distribution.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Real-World Examples</h2>
+                <p>The CLT explains why many things are normally distributed:</p>
+                <ul>
+                    <li><strong>Test scores:</strong> Sum of many individual question scores</li>
+                    <li><strong>Heights:</strong> Result of many genetic and environmental factors</li>
+                    <li><strong>Measurement errors:</strong> Sum of many small random errors</li>
+                    <li><strong>Financial returns:</strong> Sum of many daily price changes</li>
+                </ul>
+            `}
+          ]
+        },
+
+        lawOfLargeNumbers: {
+          title: 'Law of Large Numbers',
+          tag: 'Fundamental',
+          blurb: 'Why averages converge to expected values.',
+          slides: [
+            { type: 'text', html: `
+                <h2>1. The "Convergence" Law</h2>
+                <p>The Law of Large Numbers states that as you repeat an experiment more and more times, the average of your results will get closer and closer to the true expected value.</p>
+                <p>It's the mathematical foundation for why we can trust averages from large samples.</p>
+            `},
+            { type: 'text', html: `
+                <h2>2. Two Versions</h2>
+                <p>There are two main versions:</p>
+                <ul>
+                    <li><strong>Weak Law:</strong> The sample mean converges in probability to the population mean</li>
+                    <li><strong>Strong Law:</strong> The sample mean converges almost surely to the population mean</li>
+                </ul>
+            `},
+            { type: 'text', html: `
+                <h2>3. The Intuition</h2>
+                <p>Think of flipping a fair coin. In a few flips, you might get 3 heads out of 5 (60%). But as you flip more and more times, the proportion of heads will get closer and closer to 50%.</p>
+                <p>This doesn't mean you can't have long streaks - it just means they become less important as the total number of trials increases.</p>
+            `},
+            { type: 'text', html: `
+                <h2>4. Applications</h2>
+                <p>The Law of Large Numbers is fundamental to:</p>
+                <ul>
+                    <li><strong>Insurance:</strong> Predicting average claims</li>
+                    <li><strong>Casinos:</strong> Ensuring long-term profits</li>
+                    <li><strong>Quality control:</strong> Estimating defect rates</li>
+                    <li><strong>Scientific research:</strong> Estimating population parameters</li>
+                </ul>
+            `}
+          ]
+        }
+      };
+      
+      const topicGrid = document.getElementById('topicGrid');
+      const modal = document.getElementById('modal');
+      const slideContainer = document.getElementById('slide');
+      const deckTitle = document.getElementById('deckTitle');
+      const bar = document.getElementById('bar');
+      const counter = document.getElementById('counter');
+      const dotsContainer = document.getElementById('dots');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      let currentTopic = null;
+      let currentSlideIndex = 0;
+
+      // Render cards dynamically with progress tracking
+      function renderCards() {
+        console.log('Rendering cards...');
+        console.log('Topics object:', topics);
+        
+        if (!topics) {
+          console.error('Topics object is not defined!');
+          return;
+        }
+        
+        topicGrid.innerHTML = '';
+        const topicKeys = Object.keys(topics);
+        console.log('Topic keys:', topicKeys);
+        
+        topicKeys.forEach(key => {
+          const topic = topics[key];
+          
+          const cardHtml = `
+            <div class="card" data-topic="${key}" tabindex="0">
+              <div class="badge">${topic.tag}</div>
+              <h3>${topic.title}</h3>
+              <p>${topic.blurb}</p>
+            </div>
+          `;
+          topicGrid.innerHTML += cardHtml;
+        });
+
+        // Add event listeners to cards
+        document.querySelectorAll('.card').forEach(card => {
+          card.addEventListener('click', () => {
+            const topicKey = card.dataset.topic;
+            openModal(topicKey);
+          });
+          
+          // Add keyboard navigation
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              card.click();
+            }
+          });
+        });
+      }
+      
+
+      
+      // Enhanced modal opening with breadcrumb and analytics
+      function openModal(topicKey) {
+        currentTopic = topics[topicKey];
+        currentSlideIndex = 0;
+        deckTitle.textContent = currentTopic.title;
+        
+        // Add breadcrumb navigation
+        const breadcrumb = `
+          <div class="breadcrumb">
+            <span>Topics</span>
+            <span class="separator">→</span>
+            <span class="current">${currentTopic.title}</span>
+          </div>
+        `;
+        
+        // Insert breadcrumb before the slide content
+        slideContainer.innerHTML = breadcrumb;
+        
+        renderSlide();
+        modal.classList.add('open');
+        
+        // Track analytics
+        Analytics.track('modal_opened', { topicId: topicKey });
+        
+        // Update global variables for keyboard shortcuts
+        window.currentTopic = currentTopic;
+        window.currentSlideIndex = currentSlideIndex;
+      }
+
+      // Enhanced slide rendering with completion tracking
+      function renderSlide() {
+        const slide = currentTopic.slides[currentSlideIndex];
+        console.log('Rendering slide:', slide); // Debug log
+        
+        if (!slide) {
+          console.error('Slide not found:', currentSlideIndex, currentTopic);
+          return;
+        }
+        
+        // Keep breadcrumb if it exists
+        const existingBreadcrumb = slideContainer.querySelector('.breadcrumb');
+        slideContainer.innerHTML = '';
+        if (existingBreadcrumb) {
+          slideContainer.appendChild(existingBreadcrumb);
+        }
+        
+        // Create slide content container
+        const slideContent = document.createElement('div');
+        slideContent.className = 'slide-content';
+        
+        if (slide.type === 'text') {
+          slideContent.innerHTML = slide.html;
+        } else if (slide.type === 'bayesCalc') {
+          renderBayesCalc(slideContent);
+        } else if (slide.type === 'montySim') {
+          renderMontySim(slideContent);
+        } else if (slide.type === 'binomialCalc') {
+          renderBinomialCalc(slideContent);
+        } else if (slide.type === 'poissonCalc') {
+          renderPoissonCalc(slideContent);
+        } else if (slide.type === 'normalCalc') {
+          renderNormalCalc(slideContent);
+        } else if (slide.type === 'hypergeometricCalc') {
+          renderHypergeometricCalc(slideContent);
+        } else if (slide.type === 'expectedValueCalc') {
+          renderExpectedValueCalc(slideContent);
+        } else if (slide.type === 'birthdayCalc') {
+          renderBirthdayCalc(slideContent);
+        } else if (slide.type === 'handbook') {
+          renderHandbook(slideContent);
+        } else if (slide.type === 'quiz') {
+          renderQuiz(slideContent, slide.questions);
+        } else if (slide.type === 'realWorldProblem') {
+          renderRealWorldProblem(slideContent, slide.problem);
+        } else {
+          console.error('Unknown slide type:', slide.type);
+          slideContent.innerHTML = '<p>Error: Unknown slide type</p>';
+        }
+        
+        slideContainer.appendChild(slideContent);
+        
+        
+        
+        updateUI();
+      }
+
+      // Update UI elements like progress bar, dots, and counter
+      function updateUI() {
+        const totalSlides = currentTopic.slides.length;
+        const progress = ((currentSlideIndex + 1) / totalSlides) * 100;
+        bar.style.width = `${progress}%`;
+        
+        counter.textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+        
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < totalSlides; i++) {
+          const dot = document.createElement('div');
+          dot.classList.add('dot');
+          if (i === currentSlideIndex) {
+            dot.classList.add('active');
+          }
+          dot.addEventListener('click', () => {
+            currentSlideIndex = i;
+            renderSlide();
+          });
+          dotsContainer.appendChild(dot);
+        }
+        
+        prevBtn.disabled = currentSlideIndex === 0;
+        nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+      }
+      
+      // Enhanced Navigation
+      function nextSlide() {
+        if (currentSlideIndex < currentTopic.slides.length - 1) {
+          currentSlideIndex++;
+          renderSlide();
+        }
+      }
+      
+      function prevSlide() {
+        if (currentSlideIndex > 0) {
+          currentSlideIndex--;
+          renderSlide();
+        }
+      }
+      
+      // Make functions globally available for keyboard shortcuts
+      window.nextSlide = nextSlide;
+      window.prevSlide = prevSlide;
+      window.currentSlideIndex = currentSlideIndex;
+      window.currentTopic = currentTopic;
+      
+      function closeModal() {
+        modal.classList.remove('open');
+        currentTopic = null;
+        currentSlideIndex = 0;
+      }
+      
+      // Modal event listeners
+      nextBtn.addEventListener('click', nextSlide);
+      prevBtn.addEventListener('click', prevSlide);
+      document.querySelector('[data-close]').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target.dataset.close !== undefined) {
+          closeModal();
+        }
+      });
+      
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('open')) {
+          if (e.key === 'ArrowRight') {
+            nextSlide();
+          } else if (e.key === 'ArrowLeft') {
+            prevSlide();
+          } else if (e.key === 'Escape') {
+            closeModal();
+          }
+        }
+      });
+
+      // ------------------------------
+      // Interactive Component Functions
+      // ------------------------------
+
+      // Bayes' Calculator
+      function renderBayesCalc(container) {
+        container.innerHTML = `
+          <h2>Bayes' Calculator</h2>
+          <p>Update your belief. Enter your initial belief (prior), the likelihood of evidence given your idea, and the overall chance of the evidence.</p>
+          <div class="kv">
+            <div class="well">
+              <h4>Inputs</h4>
+              <div class="field">
+                <label>P(A)</label>
+                <input type="number" id="bayesPA" value="0.01" step="0.01">
+              </div>
+              <div class="field">
+                <label>P(B|A)</label>
+                <input type="number" id="bayesPBA" value="0.99" step="0.01">
+              </div>
+              <div class="field">
+                <label>P(B)</label>
+                <input type="number" id="bayesPB" value="0.0297" step="0.0001">
+              </div>
+              <button class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="calculateBayes()">Calculate P(A|B)</button>
+            </div>
+            <div class="well">
+              <h4>Result</h4>
+              <div class="stat">
+                <span>P(A|B)</span>
+                <span id="bayesResult">?</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      function calculateBayes() {
+        const pA = parseFloat(document.getElementById('bayesPA').value);
+        const pBA = parseFloat(document.getElementById('bayesPBA').value);
+        const pB = parseFloat(document.getElementById('bayesPB').value);
+        if (pB === 0) {
+          document.getElementById('bayesResult').textContent = 'Error: P(B) cannot be zero';
+          return;
+        }
+        const pAB = (pBA * pA) / pB;
+        document.getElementById('bayesResult').textContent = `${(pAB * 100).toFixed(2)}%`;
+      }
+      window.calculateBayes = calculateBayes;
+
+      // Monty Hall Simulator
+      function renderMontySim(container) {
+        container.innerHTML = `
+          <h2>Monty Hall Simulator</h2>
+          <p>Click "Run 100 times" to see the win rates for switching vs. staying.</p>
+          <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+            <button class="btn btn-accent" id="run100">Run 100 times</button>
+            <button class="btn" id="resetSim">Reset</button>
+          </div>
+          <div class="kv" style="margin-top:20px;">
+            <div class="well">
+              <h4>Stay Strategy</h4>
+              <div class="stat">
+                <span>Wins:</span>
+                <span id="stayWins">0</span>
+              </div>
+              <div class="stat">
+                <span>Losses:</span>
+                <span id="stayLosses">0</span>
+              </div>
+              <div class="stat">
+                <span>Win Rate:</span>
+                <span id="stayRate">0%</span>
+              </div>
+            </div>
+            <div class="well">
+              <h4>Switch Strategy</h4>
+              <div class="stat">
+                <span>Wins:</span>
+                <span id="switchWins">0</span>
+              </div>
+              <div class="stat">
+                <span>Losses:</span>
+                <span id="switchLosses">0</span>
+              </div>
+              <div class="stat">
+                <span>Win Rate:</span>
+                <span id="switchRate">0%</span>
+              </div>
+            </div>
+          </div>
+        `;
+        let stayWins = 0, stayLosses = 0;
+        let switchWins = 0, switchLosses = 0;
+
+        function runSimulation() {
+          const carDoor = Math.floor(Math.random() * 3);
+          const initialPick = Math.floor(Math.random() * 3);
+
+          if (initialPick === carDoor) {
+            stayWins++;
+            switchLosses++;
+          } else {
+            stayLosses++;
+            switchWins++;
+          }
+        }
+
+        function updateSimUI() {
+          const stayTotal = stayWins + stayLosses;
+          const switchTotal = switchWins + switchLosses;
+          document.getElementById('stayWins').textContent = stayWins;
+          document.getElementById('stayLosses').textContent = stayLosses;
+          document.getElementById('stayRate').textContent = `${stayTotal > 0 ? (stayWins / stayTotal * 100).toFixed(1) : 0}%`;
+          document.getElementById('switchWins').textContent = switchWins;
+          document.getElementById('switchLosses').textContent = switchLosses;
+          document.getElementById('switchRate').textContent = `${switchTotal > 0 ? (switchWins / switchTotal * 100).toFixed(1) : 0}%`;
+        }
+        document.getElementById('run100').addEventListener('click', () => {
+          for (let i = 0; i < 100; i++) {
+            runSimulation();
+          }
+          updateSimUI();
+        });
+        document.getElementById('resetSim').addEventListener('click', () => {
+          stayWins = stayLosses = switchWins = switchLosses = 0;
+          updateSimUI();
+        });
+      }
+
+      // Binomial Calculator with chart
+      function renderBinomialCalc(container) {
+        container.innerHTML = `
+          <h2>Binomial Calculator</h2>
+          <p>Find the chance of getting a specific number of successes. The chart shows the full distribution.</p>
+          <div class="kv">
+            <div class="well">
+              <h4>Inputs</h4>
+              <div class="field">
+                <label>Number of trials (n)</label>
+                <input type="number" id="binomN" value="10" min="1" max="100">
+              </div>
+              <div class="field">
+                <label>Success probability (p)</label>
+                <input type="number" id="binomP" value="0.5" step="0.01" min="0" max="1">
+              </div>
+              <div class="field">
+                <label>Number of successes (k)</label>
+                <input type="number" id="binomK" value="5" min="0">
+              </div>
+            </div>
+            <div class="well">
+              <h4>Result</h4>
+              <div class="stat">
+                <span>P(X=k)</span>
+                <span id="binomResult">?</span>
+              </div>
+              <div class="stat">
+                <span>Mean</span>
+                <span id="binomMean">?</span>
+              </div>
+              <div class="stat">
+                <span>Variance</span>
+                <span id="binomVar">?</span>
+              </div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <h4>Probability Distribution</h4>
+            <div class="chart-section" id="binomChart"></div>
+          </div>
+        `;
+        const binomN = document.getElementById('binomN');
+        const binomP = document.getElementById('binomP');
+        const binomK = document.getElementById('binomK');
+
+        function calculateBinomial() {
+          const n = parseInt(binomN.value);
+          const p = parseFloat(binomP.value);
+          const k = parseInt(binomK.value);
+          
+          if (n < k || n < 0 || p < 0 || p > 1) {
+            document.getElementById('binomResult').textContent = 'Invalid input';
+            document.getElementById('binomMean').textContent = '?';
+            document.getElementById('binomVar').textContent = '?';
+            renderBinomialChart(0, 0, 0, -1);
+            return;
+          }
+
+          const prob = combinations(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+          document.getElementById('binomResult').textContent = `${(prob * 100).toFixed(2)}%`;
+          document.getElementById('binomMean').textContent = (n * p).toFixed(2);
+          document.getElementById('binomVar').textContent = (n * p * (1 - p)).toFixed(2);
+          renderBinomialChart(n, p, k, prob);
+        }
+
+        function renderBinomialChart(n, p, k, highlightProb) {
+          const chart = document.getElementById('binomChart');
+          chart.innerHTML = '';
+          const maxProb = 1.0;
+          for (let i = 0; i <= n; i++) {
+            const prob = combinations(n, i) * Math.pow(p, i) * Math.pow(1 - p, n - i);
+            const barHeight = (prob / maxProb) * 100;
+            const bar = document.createElement('div');
+            bar.classList.add('chart-bar');
+            bar.style.height = `${barHeight}%`;
+            bar.style.width = `calc(100% / ${n + 1})`;
+            if (i === k) {
+              bar.style.background = 'linear-gradient(180deg, var(--red), var(--yellow))';
+            }
+            bar.innerHTML = `<span class="label">${i}</span>`;
+            chart.appendChild(bar);
+          }
+        }
+        binomN.addEventListener('input', calculateBinomial);
+        binomP.addEventListener('input', calculateBinomial);
+        binomK.addEventListener('input', calculateBinomial);
+        calculateBinomial();
+      }
+
+      // Hypergeometric Calculator
+      function renderHypergeometricCalc(container) {
+          container.innerHTML = `
+              <h2>Hypergeometric Calculator</h2>
+              <p>Find the chance of getting a specific number of successes when you are sampling **without replacement**.</p>
+              <div class="kv">
+                  <div class="well">
+                      <h4>Inputs</h4>
+                      <div class="field">
+                          <label>Total Population (N)</label>
+                          <input type="number" id="hgN" value="52" min="1">
+                      </div>
+                      <div class="field">
+                          <label>Population Successes (K)</label>
+                          <input type="number" id="hgK" value="4" min="0">
+                      </div>
+                      <div class="field">
+                          <label>Sample Size (n)</label>
+                          <input type="number" id="hgn" value="5" min="1">
+                      </div>
+                      <div class="field">
+                          <label>Sample Successes (k)</label>
+                          <input type="number" id="hgk" value="2" min="0">
+                      </div>
+                  </div>
+                  <div class="well">
+                      <h4>Result</h4>
+                      <div class="stat">
+                          <span>P(X=k)</span>
+                          <span id="hgResult">?</span>
+                      </div>
+                      <div class="stat">
+                          <span>Mean</span>
+                          <span id="hgMean">?</span>
+                      </div>
+                  </div>
+              </div>
+          `;
+          const hgN = document.getElementById('hgN');
+          const hgK = document.getElementById('hgK');
+          const hgn = document.getElementById('hgn');
+          const hgk = document.getElementById('hgk');
+          
+          function calculateHypergeometric() {
+              const N = parseInt(hgN.value);
+              const K = parseInt(hgK.value);
+              const n = parseInt(hgn.value);
+              const k = parseInt(hgk.value);
+              
+              if (N <= 0 || K < 0 || n <= 0 || k < 0 || n > N || k > K || k > n) {
+                  document.getElementById('hgResult').textContent = 'Invalid input';
+                  document.getElementById('hgMean').textContent = '?';
+                  return;
+              }
+              
+              const C_K_k = combinations(K, k);
+              const C_NK_nk = combinations(N - K, n - k);
+              const C_N_n = combinations(N, n);
+              
+              if (C_N_n === 0) {
+                  document.getElementById('hgResult').textContent = 'Error';
+                  document.getElementById('hgMean').textContent = '?';
+                  return;
+              }
+              
+              const prob = (C_K_k * C_NK_nk) / C_N_n;
+              const mean = n * (K/N);
+              
+              document.getElementById('hgResult').textContent = `${(prob * 100).toFixed(2)}%`;
+              document.getElementById('hgMean').textContent = mean.toFixed(2);
+          }
+          hgN.addEventListener('input', calculateHypergeometric);
+          hgK.addEventListener('input', calculateHypergeometric);
+          hgn.addEventListener('input', calculateHypergeometric);
+          hgk.addEventListener('input', calculateHypergeometric);
+          calculateHypergeometric();
+      }
+
+      // Poisson Calculator
+      function renderPoissonCalc(container) {
+        container.innerHTML = `
+          <h2>Poisson Calculator</h2>
+          <p>Find the chance of a specific number of rare events happening, given an average rate.</p>
+          <div class="kv">
+            <div class="well">
+              <h4>Inputs</h4>
+              <div class="field">
+                <label>Average rate (λ)</label>
+                <input type="number" id="poissonLambda" value="5" step="0.1" min="0">
+              </div>
+              <div class="field">
+                <label>Number of events (k)</label>
+                <input type="number" id="poissonK" value="3" min="0">
+              </div>
+            </div>
+            <div class="well">
+              <h4>Result</h4>
+              <div class="stat">
+                <span>P(X=k)</span>
+                <span id="poissonResult">?</span>
+              </div>
+            </div>
+          </div>
+        `;
+        const poissonLambda = document.getElementById('poissonLambda');
+        const poissonK = document.getElementById('poissonK');
+
+        function calculatePoisson() {
+          const lambda = parseFloat(poissonLambda.value);
+          const k = parseInt(poissonK.value);
+          
+          if (lambda < 0 || k < 0) {
+            document.getElementById('poissonResult').textContent = 'Invalid input';
+            return;
+          }
+
+          const prob = (Math.exp(-lambda) * Math.pow(lambda, k)) / factorial(k);
+          document.getElementById('poissonResult').textContent = `${(prob * 100).toFixed(2)}%`;
+        }
+        poissonLambda.addEventListener('input', calculatePoisson);
+        poissonK.addEventListener('input', calculatePoisson);
+        calculatePoisson();
+      }
+
+      // Normal Distribution Calculator with Canvas Chart
+      function renderNormalCalc(container) {
+          container.innerHTML = `
+            <h2>Normal Calculator (Z-score)</h2>
+            <p>Find the Z-score and see your value on a bell curve.</p>
+            <div class="kv">
+              <div class="well">
+                <h4>Inputs</h4>
+                <div class="field">
+                  <label>Value (x)</label>
+                  <input type="number" id="normalX" value="85" step="1">
+                </div>
+                <div class="field">
+                  <label>Mean (μ)</label>
+                  <input type="number" id="normalMean" value="70" step="1">
+                </div>
+                <div class="field">
+                  <label>Standard Deviation (σ)</label>
+                  <input type="number" id="normalSD" value="10" step="0.1" min="0">
+                </div>
+              </div>
+              <div class="well">
+                <h4>Result</h4>
+                <div class="stat">
+                  <span>Z-score</span>
+                  <span id="normalResult">?</span>
+                </div>
+              </div>
+            </div>
+            <div class="chart-container">
+              <h4>Bell Curve Visualization</h4>
+              <canvas id="normalChart" width="500" height="200"></canvas>
+            </div>
+          `;
+          const normalX = document.getElementById('normalX');
+          const normalMean = document.getElementById('normalMean');
+          const normalSD = document.getElementById('normalSD');
+          const canvas = document.getElementById('normalChart');
+          const ctx = canvas.getContext('2d');
+          const width = canvas.width;
+          const height = canvas.height;
+
+          function calculateNormal() {
+              const x = parseFloat(normalX.value);
+              const mean = parseFloat(normalMean.value);
+              const sd = parseFloat(normalSD.value);
+              
+              if (sd <= 0) {
+                  document.getElementById('normalResult').textContent = 'Error';
+                  drawNormalCurve(ctx, 0, 1);
+                  return;
+              }
+
+              const zScore = (x - mean) / sd;
+              document.getElementById('normalResult').textContent = zScore.toFixed(2);
+              drawNormalCurve(ctx, mean, sd, x);
+          }
+
+          function drawNormalCurve(ctx, mean, sd, xValue) {
+              ctx.clearRect(0, 0, width, height);
+
+              // Draw axes
+              ctx.beginPath();
+              ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted');
+              ctx.lineWidth = 1;
+              ctx.moveTo(0, height - 20);
+              ctx.lineTo(width, height - 20);
+              ctx.stroke();
+
+              // Draw the bell curve
+              const scaleX = width / (sd * 8); // Display 4 standard deviations on each side
+              const scaleY = height * 0.8 / (1 / (sd * Math.sqrt(2 * Math.PI)));
+              const offset = width / 2;
+
+              ctx.beginPath();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+              
+              for (let i = 0; i < width; i++) {
+                  const x = (i - offset) / scaleX;
+                  const y = (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / sd, 2));
+                  const canvasY = height - 20 - y * scaleY;
+                  
+                  if (i === 0) {
+                      ctx.moveTo(i, canvasY);
+                  } else {
+                      ctx.lineTo(i, canvasY);
+                  }
+              }
+              ctx.stroke();
+
+              // Highlight Z-score
+              const zScore = (xValue - mean) / sd;
+              const xPos = (zScore * sd * scaleX) + offset;
+              
+              if (xPos >= 0 && xPos <= width) {
+                  ctx.beginPath();
+                  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--red');
+                  ctx.lineWidth = 3;
+                  ctx.setLineDash([5, 5]);
+                  ctx.moveTo(xPos, height - 20);
+                  ctx.lineTo(xPos, height - 20 - (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((xValue - mean) / sd, 2)) * scaleY);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+              }
+
+              // Draw labels
+              ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted');
+              ctx.font = '12px Inter';
+              ctx.textAlign = 'center';
+              ctx.fillText('μ', offset, height - 5);
+              ctx.fillText('μ+σ', offset + sd * scaleX, height - 5);
+              ctx.fillText('μ-σ', offset - sd * scaleX, height - 5);
+              if (xPos >= 0 && xPos <= width) {
+                  ctx.fillText('x', xPos, height - 5);
+              }
+          }
+
+          normalX.addEventListener('input', calculateNormal);
+          normalMean.addEventListener('input', calculateNormal);
+          normalSD.addEventListener('input', calculateNormal);
+          calculateNormal(); // Initial draw
+      }
+
+      // Expected Value Calculator
+      function renderExpectedValueCalc(container) {
+          container.innerHTML = `
+              <h2>Expected Value Calculator</h2>
+              <p>Enter outcomes and their probabilities to find the expected value. The probabilities must sum to 1.</p>
+              <div class="kv-full">
+                  <div class="well">
+                      <h4>Outcomes</h4>
+                      <table class="ev-table">
+                          <thead>
+                              <tr>
+                                  <th>Outcome (x)</th>
+                                  <th>Probability (P(x))</th>
+                              </tr>
+                          </thead>
+                          <tbody id="evTableBody">
+                              <tr>
+                                  <td><input type="number" class="outcome" value="100"></td>
+                                  <td><input type="number" class="probability" value="0.01" step="0.01"></td>
+                              </tr>
+                              <tr>
+                                  <td><input type="number" class="outcome" value="0"></td>
+                                  <td><input type="number" class="probability" value="0.99" step="0.01"></td>
+                              </tr>
+                          </tbody>
+                      </table>
+                      <button class="btn btn-ghost" style="margin-top:12px;" onclick="addOutcomeRow()">Add Outcome</button>
+                  </div>
+                  <div class="well">
+                      <h4>Result</h4>
+                      <div class="stat">
+                          <span>Expected Value (E[X])</span>
+                          <span id="evResult">?</span>
+                      </div>
+                  </div>
+              </div>
+          `;
+          
+          function addOutcomeRow() {
+              const tbody = document.getElementById('evTableBody');
+              const newRow = document.createElement('tr');
+              newRow.innerHTML = `
+                  <td><input type="number" class="outcome" value="0"></td>
+                  <td><input type="number" class="probability" value="0"></td>
+              `;
+              tbody.appendChild(newRow);
+              newRow.querySelectorAll('input').forEach(input => input.addEventListener('input', calculateEV));
+          }
+          
+          function calculateEV() {
+              const outcomes = document.querySelectorAll('.outcome');
+              const probabilities = document.querySelectorAll('.probability');
+              let expectedValue = 0;
+              let probSum = 0;
+              
+              for (let i = 0; i < outcomes.length; i++) {
+                  const outcome = parseFloat(outcomes[i].value);
+                  const probability = parseFloat(probabilities[i].value);
+                  if (isNaN(outcome) || isNaN(probability)) {
+                      document.getElementById('evResult').textContent = 'Invalid input';
+                      return;
+                  }
+                  expectedValue += outcome * probability;
+                  probSum += probability;
+              }
+              
+              if (Math.abs(probSum - 1) > 0.001) {
+                  document.getElementById('evResult').textContent = `Probabilities must sum to 1. Current sum: ${probSum.toFixed(2)}`;
+              } else {
+                  document.getElementById('evResult').textContent = expectedValue.toFixed(2);
+              }
+          }
+          window.addOutcomeRow = addOutcomeRow;
+          document.querySelectorAll('.outcome, .probability').forEach(input => {
+              input.addEventListener('input', calculateEV);
+          });
+          calculateEV(); // Initial calculation
+      }
+
+      // Birthday Problem Calculator
+      function renderBirthdayCalc(container) {
+          container.innerHTML = `
+              <h2>Birthday Problem Calculator</h2>
+              <p>Enter the number of people in a room to find the chance that at least two share a birthday.</p>
+              <div class="kv">
+                  <div class="well">
+                      <h4>Inputs</h4>
+                      <div class="field">
+                          <label>Number of people (n)</label>
+                          <input type="number" id="numPeople" value="23" min="1" max="100">
+                      </div>
+                  </div>
+                  <div class="well">
+                      <h4>Result</h4>
+                      <div class="stat">
+                          <span>P(at least one match)</span>
+                          <span id="birthdayResult">?</span>
+                      </div>
+                  </div>
+              </div>
+          `;
+          
+          const numPeople = document.getElementById('numPeople');
+          
+          function calculateBirthday() {
+              const n = parseInt(numPeople.value);
+              if (n <= 0 || n > 365) {
+                  document.getElementById('birthdayResult').textContent = 'Invalid input';
+                  return;
+              }
+              
+              let probNoMatch = 1;
+              for (let i = 0; i < n; i++) {
+                  probNoMatch *= (365 - i) / 365;
+              }
+              
+              const probMatch = 1 - probNoMatch;
+              document.getElementById('birthdayResult').textContent = `${(probMatch * 100).toFixed(2)}%`;
+          }
+          
+          numPeople.addEventListener('input', calculateBirthday);
+          calculateBirthday(); // Initial calculation
+      }
+
+      // Quiz Component
+      function renderQuiz(container, questions) {
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let showResults = false;
+        
+        function renderQuestion() {
+          const question = questions[currentQuestionIndex];
+          container.innerHTML = `
+            <h2>Quiz: Question ${currentQuestionIndex + 1} of ${questions.length}</h2>
+            <div class="quiz-question">
+              <p class="question-text">${question.question}</p>
+              <div class="quiz-options">
+                ${question.options.map((option, index) => `
+                  <button class="quiz-option" data-answer="${index}">
+                    ${option}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          
+          // Add event listeners to options
+          container.querySelectorAll('.quiz-option').forEach(option => {
+            option.addEventListener('click', () => {
+              const answerIndex = parseInt(option.dataset.answer);
+              answers[currentQuestionIndex] = answerIndex;
+              
+              // Show feedback
+              container.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.disabled = true;
+                if (parseInt(opt.dataset.answer) === question.correctAnswer) {
+                  opt.classList.add('correct');
+                } else if (parseInt(opt.dataset.answer) === answerIndex) {
+                  opt.classList.add('incorrect');
+                }
+              });
+              
+              // Show explanation
+              const explanation = document.createElement('div');
+              explanation.className = 'quiz-explanation';
+              explanation.innerHTML = `
+                <p><strong>Explanation:</strong> ${question.explanation}</p>
+              `;
+              container.appendChild(explanation);
+              
+              // Next question button
+              setTimeout(() => {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn btn-accent';
+                nextBtn.textContent = currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results';
+                nextBtn.addEventListener('click', () => {
+                  if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                  } else {
+                    showResults = true;
+                    renderResults();
+                  }
+                });
+                container.appendChild(nextBtn);
+              }, 1000);
+            });
+          });
+        }
+        
+        function renderResults() {
+          const correctAnswers = Object.values(answers).filter((answer, index) => 
+            answer === questions[index].correctAnswer
+          ).length;
+          const score = (correctAnswers / questions.length) * 100;
+          
+          container.innerHTML = `
+            <h2>Quiz Results</h2>
+            <div class="quiz-results">
+              <div class="score-display">
+                <h3>Your Score: ${score.toFixed(0)}%</h3>
+                <p>You got ${correctAnswers} out of ${questions.length} questions correct!</p>
+              </div>
+              <div class="score-breakdown">
+                ${questions.map((question, index) => `
+                  <div class="question-result ${answers[index] === question.correctAnswer ? 'correct' : 'incorrect'}">
+                    <span>Q${index + 1}: ${answers[index] === question.correctAnswer ? '✓' : '✗'}</span>
+                    <span>${question.question.substring(0, 50)}...</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          
+          // Track quiz completion and award points
+          const topicKey = Object.keys(topics).find(key => topics[key] === currentTopic);
+          if (topicKey) {
+            Analytics.track('quiz_completed', { 
+              topicId: topicKey,
+              score: score,
+              totalQuestions: questions.length,
+              correctAnswers: correctAnswers
+            });
+            
+
+          }
+        }
+        
+        renderQuestion();
+      }
+
+      // Real-World Problem Component
+      function renderRealWorldProblem(container, problem) {
+        // Generate problem if not provided
+        const actualProblem = problem || ProblemGenerator.generateProblem('medical', 'bayes');
+        
+        container.innerHTML = `
+          <h2>Real-World Application</h2>
+          <div class="real-world-problem">
+            <div class="problem-header">
+              <h3 class="problem-title">${actualProblem.title}</h3>
+              <div class="problem-meta">
+                <span>Difficulty: ${'⭐'.repeat(actualProblem.difficulty)}</span>
+                <span>•</span>
+                <span>~${actualProblem.estimatedTime} min</span>
+              </div>
+            </div>
+            
+            <p class="problem-description">${actualProblem.description}</p>
+            
+            <div class="problem-data">
+              <strong>Real Data Source:</strong> ${actualProblem.realData}
+            </div>
+            
+            <div class="problem-actions">
+              <button class="problem-btn" onclick="solveRealWorldProblem('${actualProblem.topic}', '${JSON.stringify(actualProblem.parameters).replace(/'/g, "\\'")}')">
+                Solve This Problem
+              </button>
+              <button class="problem-btn secondary" onclick="generateNewProblem()">
+                Try Another Problem
+              </button>
+              <button class="problem-btn secondary" onclick="getProblemHint('${actualProblem.topic}')">
+                Get AI Hint
+              </button>
+            </div>
+          </div>
+        `;
+        
+        // Track real-world problem view
+        const topicKey = Object.keys(topics).find(key => topics[key] === currentTopic);
+        if (topicKey) {
+          Analytics.track('real_world_problem_viewed', { 
+            topicId: topicKey,
+            problemCategory: actualProblem.category,
+            problemDifficulty: actualProblem.difficulty
+          });
+        }
+      }
+
+      // Handbook Content
+      function renderHandbook(container) {
+        container.innerHTML = `
+          <div class="handbook-content">
+            <h1>Probability Handbook</h1>
+            <p>A complete guide to probability theory, from the fundamental building blocks to advanced distributions and key theorems. This is your ultimate reference.</p>
+            
+            <hr>
+            
+            <h2>1. Foundations of Probability</h2>
+            <p><strong>Sample Space (Ω):</strong> The set of all possible outcomes of an experiment.
+              For a single coin flip, Ω = {Heads, Tails}. For rolling a die, Ω = {1, 2, 3, 4, 5, 6}.</p>
+            <p><strong>Event (E):</strong> A subset of the sample space. An event is a specific outcome or a set of outcomes you are interested in.
+              Example: For a die roll, the event "rolling an even number" is E = {2, 4, 6}.</p>
+            <p><strong>Set Theory in Probability:</strong></p>
+            <ul>
+              <li><strong>Intersection (∩):</strong> The event that A and B both happen. It's the overlap between the sets.
+                Example: A={2,4,6}, B={1,2,3}. A ∩ B = {2}.</li>
+              <li><strong>Union (∪):</strong> The event that A or B (or both) happen. It's all outcomes in both sets.
+                Example: A={2,4,6}, B={1,2,3}. A ∪ B = {1,2,3,4,6}.</li>
+              <li><strong>Complement (A<sup>c</sup>):</strong> The event that A does not happen. All outcomes in the sample space not in A.
+                Example: A={2,4,6}. A<sup>c</sup> = {1,3,5}.</li>
+            </ul>
+            <p><strong>Probability Axioms:</strong> Three simple rules that all probabilities must follow:</p>
+            <ol>
+              <li>The probability of any event is a number between 0 and 1: 0 ≤ P(E) ≤ 1.</li>
+              <li>The probability of the sample space is 1: P(Ω) = 1.</li>
+              <li>For mutually exclusive events (E₁ and E₂) that cannot happen at the same time, the probability of their union is the sum of their individual probabilities: P(E₁ ∪ E₂) = P(E₁) + P(E₂).</li>
+            </ol>
+            
+            <hr>
+
+            <h2>2. Counting Principles</h2>
+            <p>The ability to count outcomes is essential for calculating probabilities, especially when outcomes are equally likely.</p>
+            <p><strong>Factorial (n!):</strong> The product of all positive integers up to n. Used for arranging n distinct items in a sequence. $5! = 5 \times 4 \times 3 \times 2 \times 1 = 120$.</p>
+            <p><strong>Permutations:</strong> The number of ways to arrange a subset of items where **order matters**. Think of a race where first, second, and third place are distinct, or a password.</p>
+            <div class="formula">P(n,k) = n! / (n-k)!</div>
+            <p><strong>Combinations:</strong> The number of ways to choose a subset of items where **order does not matter**. Think of picking a team from a group of players, or a hand of cards.</p>
+            <div class="formula">C(n,k) = n! / (k!(n-k)!)</div>
+            
+            <hr>
+            
+            <h2>3. Key Probability Distributions</h2>
+            <p>A probability distribution is a function that describes the likelihood of a variable taking on certain values. They are the building blocks of statistical modeling.</p>
+
+            <h3>Discrete Distributions</h3>
+            <ul>
+              <li><strong>Binomial Distribution:</strong> Counts the number of successes in a fixed number of independent trials.
+                <div class="formula">P(X=k) = C(n,k) p^k (1-p)^{n-k}</div>
+                Properties: Mean = $np$, Variance = $np(1-p)$. Example: The number of heads in 10 coin flips.</li>
+              <li><strong>Poisson Distribution:</strong> Models the number of rare events in a fixed time or space interval.
+                <div class="formula">P(X=k) = (e^{-λ} λ^k) / k!</div>
+                Properties: Mean = $λ$, Variance = $λ$. Example: The number of phone calls to a call center per hour.</li>
+              <li><strong>Geometric Distribution:</strong> Models the number of trials needed to get the very first success.
+                <div class="formula">P(X=k) = (1-p)^{k-1} p</div>
+                Property: It is "memoryless," meaning past failures do not affect future probabilities. Example: The number of free-throws until a player makes their first basket.</li>
+              <li><strong>Hypergeometric Distribution:</strong> Describes the number of successes in a sample drawn **without replacement**.
+                <div class="formula">P(X=k) = [C(K,k) C(N-K, n-k)] / C(N,n)</div>
+                Example: The number of red balls drawn from a box, without putting them back.</li>
+            </ul>
+
+            <h3>Continuous Distributions</h3>
+            <ul>
+              <li><strong>Normal Distribution:</strong> The ubiquitous "bell curve." It's a continuous distribution where values tend to cluster symmetrically around a central mean. 
+
+[Image of a bell curve diagram]
+
+                <p><strong>Empirical Rule:</strong> For a Normal Distribution, approximately 68% of data falls within one standard deviation of the mean, 95% within two, and 99.7% within three.</p>
+              <li><strong>Uniform Distribution:</strong> All outcomes within a given range are equally likely. Example: The time it takes for a bus to arrive between 0 and 10 minutes.</li>
+              <li><strong>Exponential Distribution:</strong> Models the time **between** events in a Poisson process. It is the continuous counterpart to the Geometric distribution. Example: The time until the next phone call arrives at a call center.</li>
+            </ul>
+            
+            <hr>
+
+            <h2>4. Key Theorems and Concepts</h2>
+            <p><strong>Law of Total Probability:</strong> Used to find the total probability of an event by considering all the mutually exclusive ways it can happen.</p>
+            <div class="formula">P(B) = Σ P(B|A<sub>i</sub>) P(A<sub>i</sub>)</div>
+            <p><strong>Bayes' Theorem:</strong> Allows you to update your beliefs (or probabilities) in light of new evidence.</p>
+            <div class="formula">P(A|B) = P(B|A) P(A) / P(B)</div>
+            <p><strong>Law of Large Numbers:</strong> As you repeat an experiment more and more times, the average of your results will get closer and closer to the true expected value.</p>
+            <p><strong>Central Limit Theorem:</strong> One of the most important theorems in statistics. It states that the average of a large number of independent and identically distributed random variables will be approximately normally distributed, regardless of the original distribution.</p>
+          </div>
+        `;
+      }
+
+
+
+      // Enhanced opening animation sequence with word-by-word reveal
+      const pageLoadAnimation = document.getElementById('pageLoadAnimation');
+      const wordReveal = document.getElementById('wordReveal');
+      const wordText = document.getElementById('wordText');
+      
+      const words = ['PROB', 'EXPLORER'];
+      let currentWordIndex = 0;
+      
+      function showWord(word) {
+        wordText.textContent = word;
+        wordReveal.classList.add('active');
+        
+        setTimeout(() => {
+          wordText.classList.add('show');
+        }, 100);
+        
+        setTimeout(() => {
+          wordText.classList.add('hide');
+        }, 1500);
+        
+        setTimeout(() => {
+          wordText.classList.remove('show', 'hide');
+          wordReveal.classList.remove('active');
+        }, 2300);
+      }
+      
+      function startWordSequence() {
+        if (currentWordIndex < words.length) {
+          showWord(words[currentWordIndex]);
+          currentWordIndex++;
+          setTimeout(startWordSequence, 2500);
+        } else {
+          // Word sequence complete, show content
+          setTimeout(() => {
+            // Show content immediately
+            const header = document.getElementById('header');
+            const mainContent = document.getElementById('main-content');
+            
+            if (header) {
+              header.style.opacity = '1';
+              header.style.transform = 'translateY(0)';
+              header.style.transition = 'all 0.8s ease-out';
+            }
+            
+            if (mainContent) {
+              mainContent.style.opacity = '1';
+              mainContent.style.transform = 'translateY(0)';
+              mainContent.style.transition = 'all 0.8s ease-out';
+            }
+          }, 500);
+        }
+      }
+      
+      // Simulate loading time and start word sequence
+      setTimeout(() => {
+        pageLoadAnimation.classList.add('fade-out');
+        setTimeout(() => {
+          pageLoadAnimation.style.display = 'none';
+          startWordSequence();
+        }, 800);
+      }, 2000);
+      
+      // Simple initialization
+      renderCards();
+      
+
+      
+      
+      
+      // AI Tutor Modal Functions
+      window.openAITutor = function() {
+        const modal = document.getElementById('aiTutorModal');
+        const content = document.getElementById('aiTutorContent');
+        
+        // Generate AI Tutor content
+        content.innerHTML = generateAITutorContent();
+        
+        // Show modal
+        modal.classList.add('open');
+        
+        // Track AI Tutor usage
+        Analytics.track('ai_tutor_opened');
+      };
+      
+      window.closeAITutor = function() {
+        const modal = document.getElementById('aiTutorModal');
+        modal.classList.remove('open');
+      };
+      
+      function generateAITutorContent() {
+        const recommendations = AITutor.getPersonalizedRecommendations();
+        const patterns = AITutor.userProfile.patterns || {};
+        const stats = AITutor.userProfile || {};
+        
+        return `
+          <div class="ai-section">
+            <h4>📊 Your Learning Stats</h4>
+            <div class="ai-stats">
+              <div class="ai-stat">
+                <div class="ai-stat-value">${stats.topicsCompleted || 0}</div>
+                <div class="ai-stat-label">Topics Completed</div>
+              </div>
+              <div class="ai-stat">
+                <div class="ai-stat-value">${Math.round((stats.totalStudyTime || 0) / 60)}</div>
+                <div class="ai-stat-label">Minutes Studied</div>
+              </div>
+              <div class="ai-stat">
+                <div class="ai-stat-value">${patterns.quizPerformance?.averageScore?.toFixed(0) || 0}%</div>
+                <div class="ai-stat-label">Avg Quiz Score</div>
+              </div>
+              <div class="ai-stat">
+                <div class="ai-stat-value">${patterns.learningSpeed || 'Normal'}</div>
+                <div class="ai-stat-label">Learning Speed</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="ai-section">
+            <h4>🎯 Personalized Recommendations</h4>
+            ${recommendations.length > 0 ? 
+              recommendations.map(rec => `
+                <div class="ai-recommendation" onclick="followRecommendation('${rec.topicId}')">
+                  <h5>${getTopicTitle(rec.topicId)}</h5>
+                  <p>${rec.reason}</p>
+                  <span style="font-size: 12px; color: var(--accent);">Priority: ${rec.priority}</span>
+                </div>
+              `).join('') : 
+              '<p style="color: var(--muted);">Complete more topics to get personalized recommendations!</p>'
+            }
+          </div>
+          
+          <div class="ai-section">
+            <h4>💡 Need Help?</h4>
+            <p style="color: var(--muted); margin-bottom: 12px;">Get a hint for your current topic:</p>
+            <button class="ai-hint-btn" onclick="getCurrentHint()">
+              Get AI Hint
+            </button>
+          </div>
+          
+          <div class="ai-section">
+            <h4>📈 Learning Insights</h4>
+            <div style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 16px;">
+              <p style="margin: 0 0 8px 0; color: var(--text);"><strong>Study Habits:</strong></p>
+              <p style="margin: 0 0 8px 0; color: var(--muted); font-size: 14px;">
+                • You prefer studying in the <strong>${patterns.studyHabits?.preferredTimeOfDay || 'evening'}</strong><br>
+                • Average session length: <strong>${Math.round(patterns.studyHabits?.averageSessionLength || 0)} minutes</strong><br>
+                • Total study sessions: <strong>${patterns.studyHabits?.sessionFrequency || 0}</strong>
+              </p>
+              ${patterns.weakAreas?.length > 0 ? 
+                `<p style="margin: 8px 0 0 0; color: var(--muted); font-size: 14px;">
+                  • Areas to focus on: <strong>${patterns.weakAreas.map(id => getTopicTitle(id)).join(', ')}</strong>
+                </p>` : ''
+              }
+            </div>
+          </div>
+        `;
+      }
+      
+      function getTopicTitle(topicId) {
+        return topics[topicId]?.title || topicId;
+      }
+      
+      window.followRecommendation = function(topicId) {
+        closeAITutor();
+        openModal(topicId);
+        Analytics.track('ai_recommendation_followed', { topicId });
+      };
+      
+      window.getCurrentHint = function() {
+        if (window.currentTopic) {
+          const topicKey = Object.keys(topics).find(key => topics[key] === window.currentTopic);
+          if (topicKey) {
+            AITutor.provideHint(topicKey, window.currentSlideIndex || 0);
+            Analytics.track('ai_hint_requested', { topicId: topicKey });
+          }
+        } else {
+          // Show a general hint
+          AITutor.showHint("Start by exploring the Conditional Probability topic - it's a great foundation!");
+        }
+        closeAITutor();
+      };
+      
+      // Fixed real-world problem button functions
+      window.getProblemHint = function(topic) {
+        console.log('Getting hint for topic:', topic);
+        AITutor.provideHint(topic, window.currentSlideIndex || 0);
+      };
+      
+      window.solveRealWorldProblem = function(topic, parametersString) {
+        console.log('Solving problem for topic:', topic, 'with parameters:', parametersString);
+        
+        try {
+          const parameters = JSON.parse(parametersString);
+          
+          // Award points for attempting real-world problem
+
+          
+          // Find the current topic key
+          const topicKey = Object.keys(topics).find(key => topics[key] === currentTopic);
+          console.log('Current topic key:', topicKey);
+          
+          if (topicKey && currentTopic) {
+            // Find the slide with the appropriate calculator
+            const calculatorSlides = currentTopic.slides.filter(slide => 
+              slide.type === topic + 'Calc'
+            );
+            
+            console.log('Found calculator slides:', calculatorSlides);
+            
+            if (calculatorSlides.length > 0) {
+              const slideIndex = currentTopic.slides.indexOf(calculatorSlides[0]);
+              console.log('Moving to slide index:', slideIndex);
+              
+              currentSlideIndex = slideIndex;
+              renderSlide();
+              
+              // Pre-fill calculator with problem parameters
+              setTimeout(() => {
+                prefillCalculator(topic, parameters);
+              }, 200);
+            } else {
+              console.log('No calculator found for topic:', topic);
+              alert('Calculator not found for this topic. Please navigate to the calculator manually.');
+            }
+          }
+          
+          Analytics.track('real_world_problem_solved', { 
+            topicId: topicKey,
+            problemTopic: topic
+          });
+        } catch (error) {
+          console.error('Error solving real-world problem:', error);
+          alert('Error processing problem parameters. Please try again.');
+        }
+      };
+      
+
+      
+      window.solveRealWorldProblem = function(topic, parameters) {
+        // Award points for attempting real-world problem
+        
+        
+        // Open the appropriate calculator with the problem parameters
+        const topicKey = Object.keys(topics).find(key => topics[key] === currentTopic);
+        if (topicKey) {
+          // Find the slide with the appropriate calculator
+          const calculatorSlides = currentTopic.slides.filter(slide => 
+            slide.type === topic + 'Calc'
+          );
+          
+          if (calculatorSlides.length > 0) {
+            const slideIndex = currentTopic.slides.indexOf(calculatorSlides[0]);
+            currentSlideIndex = slideIndex;
+            renderSlide();
+            
+            // Pre-fill calculator with problem parameters
+            setTimeout(() => {
+              prefillCalculator(topic, parameters);
+            }, 100);
+          }
+        }
+        
+        Analytics.track('real_world_problem_solved', { 
+          topicId: topicKey,
+          problemTopic: topic
+        });
+      };
+      
+      window.generateNewProblem = function() {
+        console.log('Generating new problem...');
+        
+        const topicKey = Object.keys(topics).find(key => topics[key] === currentTopic);
+        if (topicKey && currentTopic) {
+          const newProblem = ProblemGenerator.generateProblem();
+          console.log('Generated new problem:', newProblem);
+          
+          // Update the slide with new problem
+          currentTopic.slides[currentSlideIndex] = { 
+            type: 'realWorldProblem', 
+            problem: newProblem 
+          };
+          
+          renderSlide();
+          
+          Analytics.track('new_problem_generated', { 
+            topicId: topicKey,
+            problemCategory: newProblem.category
+          });
+        } else {
+          console.log('No current topic found');
+        }
+      };
+      
+      function prefillCalculator(topic, parameters) {
+        console.log('Prefilling calculator for topic:', topic, 'with parameters:', parameters);
+        
+        // Pre-fill calculator inputs based on problem parameters
+        switch (topic) {
+          case 'binomial':
+            const binomN = document.getElementById('binomN');
+            const binomK = document.getElementById('binomK');
+            const binomP = document.getElementById('binomP');
+            
+            if (binomN && binomK && binomP) {
+              binomN.value = parameters.n;
+              binomK.value = parameters.k;
+              binomP.value = parameters.p;
+              // Trigger calculation
+              binomN.dispatchEvent(new Event('input'));
+              console.log('Prefilled binomial calculator');
+            } else {
+              console.log('Binomial calculator elements not found');
+            }
+            break;
+            
+          case 'bayes':
+            const bayesPA = document.getElementById('bayesPA');
+            const bayesPBA = document.getElementById('bayesPBA');
+            const bayesPB = document.getElementById('bayesPB');
+            
+            if (bayesPA && bayesPBA && bayesPB) {
+              bayesPA.value = parameters.pA;
+              bayesPBA.value = parameters.pBA;
+              bayesPB.value = parameters.pB;
+              // Trigger calculation
+              if (typeof calculateBayes === 'function') {
+                calculateBayes();
+              }
+              console.log('Prefilled Bayes calculator');
+            } else {
+              console.log('Bayes calculator elements not found');
+            }
+            break;
+            
+          case 'expectedValue':
+            // Handle expected value calculator pre-filling
+            console.log('Expected value calculator pre-filling not implemented yet');
+            break;
+            
+          default:
+            console.log('Unknown calculator type:', topic);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
